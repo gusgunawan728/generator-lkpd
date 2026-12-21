@@ -247,7 +247,22 @@
           <label class="block text-xs font-semibold text-slate-700 mb-1">
             Kosakata / Konsep Inti <span class="text-slate-400 font-normal">(Pisahkan dengan ; atau Enter &amp; tanda = agar otomatis jadi kartu!)</span>
           </label>
-          <textarea id="f_materi_ringkas" rows="3" placeholder="قَلَمٌ = Pena; كِتَابٌ = Buku; دَفْتَرٌ = Buku tulis; رَصَاصٌ = Pensil; مِمْحَاةٌ = Penghapus"
+          <textarea id="f_materi_ringkas" rows="3" placeholder="Akan terisi otomatis dari dokumen yang diunggah..."
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">A. Soal Pilihan Ganda (Kolom Kiri Biru)</label>
+          <textarea id="f_soal_evaluasi" rows="4" placeholder="Akan terisi otomatis dari dokumen yang diunggah..."
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">B. Isian Singkat / Aktivitas (Kolom Kanan Hijau)</label>
+          <textarea id="f_aktivitas_lkpd" rows="3" placeholder="Akan terisi otomatis dari dokumen yang diunggah..."
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">D. Capaian &amp; Tujuan Pembelajaran (CP/TP)</label>
+          <textarea id="f_cp_tp" rows="2" placeholder="Akan terisi otomatis sesuai kurikulum acuan..."
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
         </div>
         <div>
@@ -461,75 +476,68 @@
       document.getElementById("sheetsModal").classList.remove("hidden");
     }
 
-    function closeSheetsModal() {
-      document.getElementById("sheetsModal").classList.add("hidden");
-    }
+    // === EKSTRAKSI DOKUMEN + AI GENERATOR (DENGAN FALLBACK OTOMATIS) ===
+    function buildLocalDraftFromText(fileName, cleanText, subjectHint, curriculum, pgCount) {
+      const baseTitle = fileName.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
+      const mapel = subjectHint || baseTitle;
+      const sentences = cleanText
+        .split(/(?<=[.!?])\s+/)
+        .map(s => s.trim())
+        .filter(s => s.length > 25 && s.length < 220);
 
-    function saveSheetsUrl() {
-      const url = document.getElementById("gasUrlInput").value.trim();
-      if (!url || !url.includes("/exec")) {
-        showToast("URL harus valid dan berakhiran /exec", true);
-        return;
+      // Ambil kata/kalimat inti untuk kartu konsep
+      const konsepList = sentences.slice(0, 6).map((s, idx) => `Konsep ${idx + 1} = ${s.slice(0, 75)}${s.length > 75 ? "..." : ""}`);
+      const materi_ringkas = konsepList.length > 0
+        ? konsepList.join("; ")
+        : cleanText.slice(0, 400);
+
+      // Susun soal pilihan ganda otomatis dari kalimat dalam dokumen
+      const totalPg = Math.min(pgCount || 5, Math.max(3, sentences.length));
+      const pgLines = [];
+      for (let i = 0; i < totalPg; i++) {
+        const s = sentences[i % sentences.length] || cleanText.slice(0, 120);
+        const words = s.split(/\s+/).filter(w => w.length > 4);
+        const keyWord = words[Math.min(2, words.length - 1)] || "materi utama";
+        const blanked = s.replace(keyWord, "__________");
+        pgLines.push(`${i + 1}. Berdasarkan materi ${mapel}: "${blanked}"\n   a. ${keyWord}  b. konsep lain  c. bukan keduanya\n[Kunci: a | Pembahasan: Jawaban "${keyWord}" terdapat langsung pada dokumen ${fileName}.]`);
       }
-      localStorage.setItem(GAS_URL_KEY, url);
-      updateConnectionUI();
-      closeSheetsModal();
-      showToast("URL Google Sheets tersimpan!");
-      pullFromSheets();
+
+      // Susun 5 isian singkat otomatis
+      const isianLines = sentences.slice(0, 5).map((s, i) => {
+        const words = s.split(/\s+/).filter(w => w.length > 4);
+        const keyWord = words[words.length - 1] || "konsep";
+        return `${i + 1}. ${s.replace(keyWord, "________________")} `;
+      });
+
+      const cpPrefix = curriculum.includes("Cinta")
+        ? "Dengan semangat kasih sayang (mahabbah), empati, dan cinta ilmu, peserta didik mampu memahami isi materi"
+        : curriculum.includes("Deep Learning")
+          ? "Melalui pembelajaran mendalam (mindful, meaningful, joyful learning), peserta didik mampu menganalisis dan menerapkan materi"
+          : "Peserta didik mampu memahami dan menerapkan konsep utama dari materi";
+
+      return {
+        judul_lkpd: baseTitle,
+        mata_pelajaran: mapel,
+        fase_kelas: "Sesuai Dokumen",
+        cp_tp: `${cpPrefix} ${mapel} berdasarkan dokumen ${fileName}.`,
+        materi_ringkas,
+        aktivitas_lkpd: isianLines.length > 0 ? isianLines.join("\n") : "1. Tuliskan poin utama dari dokumen yang telah dibaca: ________________",
+        soal_evaluasi: pgLines.join("\n"),
+        refleksi: `Apa nilai baik atau pengetahuan baru dari materi ${mapel} yang dapat kamu terapkan dalam kehidupan sehari-hari?`
+      };
     }
 
-    function disconnectSheets() {
-      localStorage.removeItem(GAS_URL_KEY);
-      updateConnectionUI();
-      closeSheetsModal();
-      showToast("Koneksi Google Sheets diputus.");
-    }
-
-    async function pullFromSheets() {
-      const gasUrl = localStorage.getItem(GAS_URL_KEY);
-      if (!gasUrl) {
-        showToast("Belum terhubung ke Google Sheets.", true);
-        return;
-      }
-      try {
-        showToast("Menarik data dari Google Sheets...");
-        const res = await fetch(gasUrl);
-        const json = await res.json();
-        if (json.status === "ok" && Array.isArray(json.data)) {
-          lkpdList = json.data;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(lkpdList));
-          renderList();
-          showToast(`Berhasil memuat ${lkpdList.length} data LKPD.`);
-        } else {
-          showToast("Format respons Sheets tidak valid.", true);
-        }
-      } catch (err) {
-        showToast("Gagal terhubung ke Sheets. Cek URL /exec.", true);
-      }
-    }
-
-    async function syncToSheets(action, data) {
-      const gasUrl = localStorage.getItem(GAS_URL_KEY);
-      if (!gasUrl) return;
-      try {
-        await fetch(gasUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action, data })
-        });
-      } catch (e) {
-        console.error("Sync error:", e);
-      }
-    }
-
-    // === EKSTRAKSI DOKUMEN + AI GENERATOR ===
     async function handleQuickUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
       const statusEl = document.getElementById("uploadStatus");
       statusEl.classList.remove("hidden");
       statusEl.innerHTML = `⏳ Membaca dokumen: <strong>${escapeHtml(file.name)}</strong>...`;
+
+      let cleanText = "";
+      const subjectHint = document.getElementById("aiSubjectHint").value.trim();
+      const curriculum = document.getElementById("aiCurriculum").value;
+      const pgCount = parseInt(document.getElementById("aiPgCount").value, 10) || 10;
 
       try {
         let extractedText = "";
@@ -556,27 +564,35 @@
           return;
         }
 
-        const cleanText = extractedText.replace(/\s+/g, " ").trim();
+        cleanText = extractedText.replace(/\s+/g, " ").trim();
         if (!cleanText || cleanText.length < 20) {
           throw new Error("Teks pada dokumen terlalu sedikit atau berupa gambar hasil scan.");
         }
 
         statusEl.innerHTML = `🤖 AI sedang menganalisis isi <strong>${escapeHtml(file.name)}</strong> &amp; menyusun LKPD berwarna...`;
 
-        const generated = await generateLkpdFromText(file.name, cleanText);
+        let generated;
+        let usedFallback = false;
+        try {
+          generated = await generateLkpdFromText(file.name, cleanText);
+        } catch (aiErr) {
+          console.warn("Fallback ke ekstraksi lokal:", aiErr);
+          generated = buildLocalDraftFromText(file.name, cleanText, subjectHint, curriculum, pgCount);
+          usedFallback = true;
+        }
 
         const newItem = {
           id: "LKPD-" + Date.now().toString().slice(-6),
           tanggal: new Date().toLocaleDateString("id-ID"),
           judul_lkpd: generated.judul_lkpd || file.name.replace(/\.[^/.]+$/, ""),
           satuan_pendidikan: "Satuan Pendidikan",
-          mata_pelajaran: generated.mata_pelajaran || document.getElementById("aiSubjectHint").value.trim() || "Mata Pelajaran",
+          mata_pelajaran: generated.mata_pelajaran || subjectHint || "Mata Pelajaran",
           fase_kelas: generated.fase_kelas || "Fase D / Kelas VII",
           semester: "Ganjil",
           alokasi_waktu: "2 x 40 Menit",
           nama_guru: "Guru Pengampu",
           sumber_dokumen: file.name,
-          kurikulum: document.getElementById("aiCurriculum").value,
+          kurikulum,
           cp_tp: generated.cp_tp || "",
           materi_ringkas: generated.materi_ringkas || "",
           aktivitas_lkpd: generated.aktivitas_lkpd || "",
@@ -590,19 +606,18 @@
         renderList();
         previewLkpd(newItem.id, true);
 
-        statusEl.innerHTML = `✅ Selesai! LKPD <strong>${escapeHtml(newItem.judul_lkpd)}</strong> berhasil dibuat otomatis.`;
-        setTimeout(() => statusEl.classList.add("hidden"), 4000);
-        showToast("LKPD otomatis berhasil dibuat dari dokumen!");
+        if (usedFallback) {
+          statusEl.innerHTML = `✅ LKPD <strong>${escapeHtml(newItem.judul_lkpd)}</strong> terisi otomatis dari isi dokumen (mode lokal). Untuk hasil AI lebih cerdas, isi tombol <strong>🔑 Set API Key</strong>.`;
+          showToast("LKPD otomatis terisi dari isi dokumen (mode lokal)!");
+        } else {
+          statusEl.innerHTML = `✅ Selesai! LKPD <strong>${escapeHtml(newItem.judul_lkpd)}</strong> berhasil dibuat otomatis oleh AI.`;
+          showToast("LKPD otomatis berhasil dibuat dari dokumen!");
+        }
+        setTimeout(() => statusEl.classList.add("hidden"), 5000);
       } catch (err) {
         console.error(err);
-        statusEl.innerHTML = `⚠️ ${escapeHtml(err.message || "Gagal memproses dokumen.")} Silakan isi API Key atau lengkapi di form manual.`;
-        showToast(err.message || "Gagal memproses AI.", true);
-        openFormModal({
-          judul_lkpd: file.name.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " "),
-          mata_pelajaran: document.getElementById("aiSubjectHint").value.trim(),
-          kurikulum: document.getElementById("aiCurriculum").value,
-          sumber_dokumen: file.name
-        });
+        statusEl.innerHTML = `⚠️ ${escapeHtml(err.message || "Gagal memproses dokumen.")}`;
+        showToast(err.message || "Gagal memproses dokumen.", true);
       } finally {
         event.target.value = "";
       }
