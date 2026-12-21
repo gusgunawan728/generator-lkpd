@@ -77,18 +77,27 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btnOpenSheets" type="button" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 transition">
-          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
-          <span id="statusText">Hubungkan Sheets</span>
+        <!-- 3 Tombol Pengaturan — HANYA TAMPIL SAAT MODE ADMIN AKTIF -->
+        <div id="adminToolbar" class="hidden flex flex-wrap items-center gap-2">
+          <button id="btnOpenSheets" type="button" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 transition">
+            <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+            <span id="statusText">Hubungkan Sheets</span>
+          </button>
+          <button id="btnOpenAi" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+            <span>🔑</span>
+            <span>Pengaturan AI</span>
+          </button>
+          <button id="btnPullSheets" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+            <span>↻</span>
+            <span class="hidden sm:inline">Tarik Data</span>
+          </button>
+        </div>
+
+        <button id="btnAdminToggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition">
+          <span id="adminBtnIcon">🔒</span>
+          <span id="adminBtnText">Admin</span>
         </button>
-        <button id="btnOpenAi" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
-          <span>🔑</span>
-          <span>Pengaturan AI</span>
-        </button>
-        <button id="btnPullSheets" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
-          <span>↻</span>
-          <span class="hidden sm:inline">Tarik Data</span>
-        </button>
+
         <button id="btnNewManual" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
           <span>+</span>
           <span>Buat LKPD</span>
@@ -234,8 +243,12 @@
             </select>
           </div>
           <div class="md:col-span-5">
-            <label for="topicMateri" class="block text-xs font-bold text-white mb-1">3. Materi / Topik Pembelajaran *</label>
-            <input id="topicMateri" required type="text" placeholder="Contoh: Rantai Makanan, Persamaan Linear, Teks Deskripsi..." class="w-full px-3 py-2.5 text-sm font-medium rounded-lg bg-white text-slate-900 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300 rtl-auto" />
+            <label for="topicMateriSelect" class="block text-xs font-bold text-white mb-1">3. Materi / Topik Pembelajaran (Dropdown) *</label>
+            <select id="topicMateriSelect" required class="w-full px-3 py-2.5 text-sm font-medium rounded-lg bg-white text-slate-900 border-0 focus:ring-2 focus:ring-amber-300 rtl-auto">
+              <option value="">-- Pilih Mata Pelajaran dulu / Pilih Topik --</option>
+            </select>
+            <input id="topicMateri" type="text" placeholder="Ketik materi / topik sendiri..." class="hidden mt-2 w-full px-3 py-2 text-sm font-medium rounded-lg bg-white text-slate-900 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300 rtl-auto" />
+            <p id="topicSourceHint" class="hidden mt-1 text-[11px] text-amber-200 font-semibold"></p>
           </div>
         </div>
 
@@ -283,15 +296,20 @@
       <!-- Tab 3: Bersumber dari Website (URL) -->
       <form id="webForm" class="hidden bg-white/10 backdrop-blur rounded-xl p-4 border border-white/20 space-y-3">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          <div class="md:col-span-5">
-            <label for="webUrlInput" class="block text-xs font-bold text-white mb-1">Alamat Website / URL Artikel atau Bank Soal *</label>
-            <input id="webUrlInput" required type="url" placeholder="https://contoh-situs-belajar.id/materi-atau-soal" class="w-full px-3 py-2.5 text-sm rounded-lg bg-white text-slate-900 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300" />
+          <div class="md:col-span-6">
+            <label for="webUrlInput" class="block text-xs font-bold text-white mb-1">Alamat Website / URL Materi atau Bank Soal *</label>
+            <div class="flex gap-2">
+              <input id="webUrlInput" required type="url" placeholder="https://contoh-situs-belajar.id/materi-atau-soal" class="flex-1 min-w-0 px-3 py-2.5 text-sm rounded-lg bg-white text-slate-900 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300" />
+              <button id="btnFetchWebTopics" type="button" class="shrink-0 px-3 py-2.5 rounded-lg bg-white/95 hover:bg-white text-emerald-800 font-extrabold text-xs shadow transition">
+                🔎 Tarik Topik
+              </button>
+            </div>
           </div>
-          <div class="md:col-span-4">
+          <div class="md:col-span-3">
             <label for="webSourceMode" class="block text-xs font-bold text-white mb-1">Jenis Konten Website</label>
             <select id="webSourceMode" class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-800 border-0 focus:ring-2 focus:ring-amber-300">
-              <option value="materi">📘 Halaman Materi / Artikel (Buat soal dari isi web)</option>
-              <option value="bank_soal">📝 Halaman Bank Soal / Latihan (Ekstrak soal dari web)</option>
+              <option value="materi">📘 Halaman Materi / Artikel</option>
+              <option value="bank_soal">📝 Bank Soal / Latihan</option>
             </select>
           </div>
           <div class="md:col-span-3">
@@ -300,6 +318,15 @@
               <span id="btnGenerateWebText">Ambil &amp; Buat LKPD</span>
             </button>
           </div>
+        </div>
+        <div id="webTopicPickerWrap" class="hidden rounded-lg bg-black/20 border border-white/20 p-3 space-y-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label for="webTopicSelect" class="text-xs font-bold text-amber-200">Daftar Topik yang Ditemukan di Website:</label>
+            <button id="btnApplyWebTopics" type="button" class="self-start sm:self-auto px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-[11px] font-bold text-white transition">
+              ↗ Gunakan di Dropdown Tab 3 Kolom
+            </button>
+          </div>
+          <select id="webTopicSelect" class="w-full px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 border-0 focus:ring-2 focus:ring-amber-300 rtl-auto"></select>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input id="webMapelInput" list="mapelList" type="text" placeholder="Mata pelajaran (opsional — deteksi otomatis)" class="w-full px-3 py-1.5 text-xs rounded-lg bg-white/95 text-slate-800 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300" />
@@ -527,6 +554,30 @@
     </div>
   </div>
 
+  <!-- Modal Login Admin (Membuka 3 Tombol Pengaturan) -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="adminLoginForm" class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-slate-900 text-lg">🔐 Akses Admin</h3>
+        <button id="btnCloseAdminLogin" type="button" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Pengaturan koneksi Google Sheets, kunci API AI, dan Tarik Data hanya dapat dibuka oleh <strong>Admin</strong>. Masukkan 6 digit <strong>PIN Admin</strong> (dari Log <code>setupAppEnvironment()</code> di Apps Script).
+      </p>
+      <div class="space-y-1.5">
+        <label for="adminLoginPin" class="block text-xs font-bold text-slate-700">PIN Admin</label>
+        <input id="adminLoginPin" type="password" inputmode="numeric" maxlength="10" placeholder="6 digit PIN" autocomplete="off" class="w-full px-3 py-2.5 text-center text-lg font-mono tracking-widest border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+        <p id="adminLoginMsg" class="hidden text-xs rounded-lg px-3 py-2"></p>
+      </div>
+      <button id="btnAdminLoginSubmit" type="submit" class="w-full px-4 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">
+        Masuk Mode Admin
+      </button>
+      <button id="btnAdminFirstSetup" type="button" class="hidden w-full px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+        ⚙️ Setup Awal (Belum Terhubung ke Sheets)
+      </button>
+    </form>
+  </div>
+
   <!-- Modal Hubungkan Google Sheets -->
   <div id="sheetsModal" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
@@ -586,6 +637,94 @@
 
       const STORAGE_KEY = "lkpd_plus_v2_data";
       const GAS_URL_KEY = "lkpd_plus_v2_gas_url";
+      const ADMIN_SESSION_KEY = "lkpd_plus_admin_active";
+      const ADMIN_PIN_SESSION_KEY = "lkpd_plus_admin_pin";
+
+      function isAdminActive() {
+        return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
+      }
+
+      function getAdminPinSession() {
+        return sessionStorage.getItem(ADMIN_PIN_SESSION_KEY) || "";
+      }
+
+      function updateAdminUI() {
+        const active = isAdminActive();
+        $("adminToolbar").classList.toggle("hidden", !active);
+        $("adminBtnIcon").textContent = active ? "🔓" : "🔒";
+        $("adminBtnText").textContent = active ? "Keluar Admin" : "Admin";
+        $("btnAdminToggle").className = active
+          ? "inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition"
+          : "inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition";
+      }
+
+      function requireAdmin() {
+        if (!isAdminActive()) {
+          openAdminLoginModal();
+          showToast("Menu ini khusus Admin. Silakan masukkan PIN Admin.", "warn");
+          return false;
+        }
+        return true;
+      }
+
+      function openAdminLoginModal() {
+        $("adminLoginPin").value = "";
+        const msg = $("adminLoginMsg");
+        msg.classList.add("hidden");
+        // Izinkan tombol setup awal HANYA jika backend GAS belum pernah dihubungkan
+        $("btnAdminFirstSetup").classList.toggle("hidden", Boolean(getGasUrl()));
+        $("adminLoginModal").classList.remove("hidden");
+        setTimeout(() => $("adminLoginPin").focus(), 60);
+      }
+
+      function logoutAdmin() {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        sessionStorage.removeItem(ADMIN_PIN_SESSION_KEY);
+        $("aiAdminPin").value = "";
+        updateAdminUI();
+        showToast("Mode Admin dikunci kembali.", "ok");
+      }
+
+      async function handleAdminLoginSubmit(e) {
+        e.preventDefault();
+        const pin = $("adminLoginPin").value.trim();
+        const msg = $("adminLoginMsg");
+        const showErr = (t) => {
+          msg.textContent = t;
+          msg.className = "text-xs rounded-lg px-3 py-2 bg-rose-50 text-rose-800 border border-rose-200";
+          msg.classList.remove("hidden");
+        };
+
+        if (!getGasUrl()) {
+          showErr("Backend Google Sheets belum terhubung. Klik tombol 'Setup Awal' di bawah untuk memasang URL /exec.");
+          return;
+        }
+        if (!pin) {
+          showErr("Masukkan 6 digit PIN Admin.");
+          return;
+        }
+        const btn = $("btnAdminLoginSubmit");
+        btn.disabled = true;
+        btn.textContent = "Memverifikasi...";
+        try {
+          const res = await gasPost("verifyAdminPin", {}, { pin });
+          if (!res.success) {
+            showErr(res.message || "PIN Admin salah.");
+            return;
+          }
+          sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+          sessionStorage.setItem(ADMIN_PIN_SESSION_KEY, pin);
+          $("aiAdminPin").value = pin;
+          $("adminLoginModal").classList.add("hidden");
+          updateAdminUI();
+          showToast("✅ Mode Admin aktif. 3 tombol pengaturan sudah terbuka.", "success");
+        } catch (err) {
+          showErr("Gagal menghubungi server: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Masuk Mode Admin";
+        }
+      }
 
       if (window.pdfjsLib) {
         pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -898,6 +1037,7 @@
       }
 
       function openSheetsModal() {
+        if (!requireAdmin()) return;
         $("gasUrlInput").value = getGasUrl();
         $("sheetsTestMsg").classList.add("hidden");
         $("sheetsModal").classList.remove("hidden");
@@ -954,6 +1094,7 @@
       }
 
       async function pullFromSheets() {
+        if (!requireAdmin()) return;
         if (!getGasUrl()) {
           showToast("Belum terhubung ke Google Sheets. Klik 'Hubungkan Sheets'.", "warn");
           return;
@@ -1002,6 +1143,10 @@
       // MODAL PENGATURAN AI (SCRIPT PROPERTIES)
       // ======================================================================
       async function openAiModal() {
+        if (!requireAdmin()) return;
+        if (getAdminPinSession() && !$("aiAdminPin").value) {
+          $("aiAdminPin").value = getAdminPinSession();
+        }
         $("aiModal").classList.remove("hidden");
         const hasBackend = Boolean(getGasUrl());
         $("aiNoBackendNotice").classList.toggle("hidden", hasBackend);
@@ -1865,17 +2010,276 @@
         });
       }
 
+      // ======================================================================
+      // DROPDOWN TOPIK DINAMIS (BAWAAN PER MAPEL + TARIK DARI WEBSITE)
+      // ======================================================================
+      const TOPICS_BY_DOMAIN = {
+        arab: [
+          "At-Ta'aruf (Perkenalan)",
+          "Al-Marafiqul Madrasah (Fasilitas Sekolah)",
+          "Al-Adawatul Madrasah (Peralatan Sekolah)",
+          "Al-Alwan (Warna-warna)",
+          "Al-'Unwan (Alamat)",
+          "Al-Bait (Rumah & Bagiannya)",
+          "Yaumiyyatuna (Kegiatan Sehari-hari)",
+          "As-Sa'ah (Waktu / Jam)",
+          "Al-Hiwayah (Hobi)",
+          "Al-Mihnah (Profesi)"
+        ],
+        agama: [
+          "Thaharah, Wudhu, dan Tayamum",
+          "Ketentuan Shalat Fardhu dan Sunnah",
+          "Iman kepada Allah, Malaikat, dan Kitab-Nya",
+          "Akhlak Terpuji kepada Orang Tua dan Guru",
+          "Zakat, Infak, dan Sedekah",
+          "Puasa Ramadhan dan Hikmahnya",
+          "Hukum Bacaan Tajwid (Nun Mati & Tanwin)",
+          "Sejarah Perjuangan Nabi Muhammad SAW",
+          "Moderasi Beragama dan Toleransi (KBC)"
+        ],
+        matematika: [
+          "Bilangan Bulat dan Pecahan",
+          "Aljabar dan Persamaan Linear Satu Variabel",
+          "Perbandingan dan Aritmetika Sosial",
+          "Teorema Pythagoras",
+          "Bangun Datar (Segitiga & Segiempat)",
+          "Bangun Ruang Sisi Datar",
+          "Lingkaran dan Garis Singgung",
+          "Statistika dan Peluang",
+          "Fungsi Kuadrat dan Transformasi Geometri"
+        ],
+        sains: [
+          "Hakikat Ilmu Sains dan Pengukuran",
+          "Zat, Wujud Zat, dan Perubahannya",
+          "Suhu, Kalor, dan Pemuaian",
+          "Gerak dan Gaya (Hukum Newton)",
+          "Klasifikasi Makhluk Hidup",
+          "Ekosistem dan Rantai Makanan",
+          "Sel dan Sistem Organisasi Kehidupan",
+          "Sistem Pencernaan dan Pernapasan Manusia",
+          "Fotosintesis dan Energi Alternatif",
+          "Pencemaran Lingkungan dan Perubahan Iklim"
+        ],
+        inggris: [
+          "Greeting, Leave-taking, Thanking & Apologizing",
+          "Introducing Oneself and Others",
+          "Descriptive Text (People, Animals & Places)",
+          "Simple Present Tense",
+          "Simple Past Tense & Recount Text",
+          "Procedure Text",
+          "Narrative Text (Folktales & Fables)",
+          "Degree of Comparison",
+          "Asking and Giving Opinion"
+        ],
+        bahasa: [
+          "Teks Deskripsi",
+          "Teks Narasi / Cerita Fantasi",
+          "Teks Prosedur",
+          "Teks Laporan Hasil Observasi (LHO)",
+          "Teks Berita dan Fakta vs Opini",
+          "Teks Eksposisi dan Argumentasi",
+          "Puisi Rakyat dan Puisi Modern",
+          "Surat Pribadi dan Surat Dinas",
+          "Resensi Buku dan Cerpen"
+        ],
+        ips: [
+          "Kondisi Geografis dan Letak Indonesia",
+          "Interaksi Sosial dan Lembaga Sosial",
+          "Kebutuhan, Kelangkaan, dan Kegiatan Ekonomi",
+          "Sejarah Perjuangan Kemerdekaan Indonesia",
+          "Pancasila dan Norma dalam Masyarakat",
+          "Keragaman Budaya dan Bhinneka Tunggal Ika",
+          "Kerja Sama Antarnegara ASEAN",
+          "Perdagangan Internasional dan Globalisasi"
+        ],
+        informatika: [
+          "Berpikir Komputasional (Algoritma & Dekomposisi)",
+          "Teknologi Informasi dan Komunikasi (Perkantoran)",
+          "Sistem Komputer (Hardware, Software, Brainware)",
+          "Jaringan Komputer dan Internet",
+          "Analisis Data (Spreadsheet Dasar)",
+          "Pemrograman Dasar (Scratch / Python)",
+          "Dampak Sosial Informatika & Keamanan Digital",
+          "Pengenalan Kecerdasan Artifisial (AI)"
+        ],
+        pjok: [
+          "Permainan Bola Besar (Sepak Bola / Voli / Basket)",
+          "Permainan Bola Kecil (Bulu Tangkis / Tenis Meja)",
+          "Atletik (Lari, Lompat, Lempar)",
+          "Senam Lantai dan Aktivitas Ritmik",
+          "Kebugaran Jasmani",
+          "Pola Makan Sehat dan Pencegahan Cedera"
+        ],
+        seni: [
+          "Seni Rupa (Menggambar Flora, Fauna & Alam Benda)",
+          "Seni Musik (Unsur Musik & Bernyanyi Unisono)",
+          "Seni Tari (Gerak Dasar & Pola Lantai)",
+          "Seni Teater (Olah Tubuh & Olah Suara)",
+          "Prakarya Kerajinan Bahan Alam & Daur Ulang"
+        ],
+        umum: [
+          "Pengenalan Konsep Dasar Materi",
+          "Penerapan Materi dalam Kehidupan Sehari-hari",
+          "Studi Kasus dan Pemecahan Masalah",
+          "Ringkasan Bab dan Latihan Evaluasi"
+        ]
+      };
+
+      let webExtractedTopics = [];
+      let webExtractedTitle = "";
+
+      function extractTopicsFromWebText(text, pageTitle) {
+        const lines = String(text || "")
+          .split(/\r?\n/)
+          .map((l) => l.replace(/\*\*/g, "").replace(/\s+/g, " ").trim())
+          .filter((l) => l.length >= 6 && l.length <= 95);
+
+        const candidates = [];
+        const seen = new Set();
+        const addTopic = (raw) => {
+          const clean = String(raw || "").replace(/^[•\-–—*]\s+/, "").trim();
+          if (clean.length < 5 || clean.length > 90) return;
+          if (/^(menu|home|beranda|login|daftar|copyright|ikuti kami|baca juga|komentar|share|bagikan|privacy|tentang kami|kontak)\b/i.test(clean)) return;
+          const key = clean.toLowerCase();
+          if (seen.has(key)) return;
+          seen.add(key);
+          candidates.push(clean);
+        };
+
+        // 1. Judul halaman selalu berguna sebagai opsi pertama
+        if (pageTitle) addTopic(pageTitle);
+
+        // 2. Prioritaskan baris berpola Bab / Unit / Pertemuan / Materi / Daftar bernomor
+        for (const l of lines) {
+          if (/^(bab|unit|pertemuan|modul|materi|pelajaran|tema|subtema|kompetensi|chapter|lesson)\s+[ivxlcdm0-9]+/i.test(l)) {
+            addTopic(l);
+          } else if (/^\d{1,2}[.)]\s+[A-Za-z\u0600-\u06FF]/.test(l) && l.length <= 75) {
+            addTopic(l.replace(/^\d{1,2}[.)]\s+/, ""));
+          }
+        }
+
+        // 3. Jika masih sedikit, ambil baris judul pendek tanpa tanda baca akhir panjang
+        if (candidates.length < 5) {
+          for (const l of lines) {
+            if (!/[.!?]$/.test(l) && l.split(/\s+/).length >= 2 && l.split(/\s+/).length <= 10) {
+              addTopic(l);
+            }
+            if (candidates.length >= 20) break;
+          }
+        }
+        return candidates.slice(0, 25);
+      }
+
+      function populateTopicDropdown(selectedValue = "", useWebTopics = false) {
+        const sel = $("topicMateriSelect");
+        const hint = $("topicSourceHint");
+        const mapel = $("topicMapel").value.trim();
+        const domain = detectSubjectDomain(mapel);
+        const builtIn = TOPICS_BY_DOMAIN[domain] || TOPICS_BY_DOMAIN.umum;
+
+        let html = `<option value="">-- Pilih Topik / Materi --</option>`;
+        if (webExtractedTopics.length) {
+          html += `<optgroup label="🌐 Topik dari Website (${escapeHtml(webExtractedTitle || "Sumber Web")})">`;
+          html += webExtractedTopics.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+          html += `</optgroup>`;
+        }
+        html += `<optgroup label="📚 Rekomendasi Topik (${escapeHtml(mapel || "Umum")})">`;
+        html += builtIn.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+        html += `</optgroup>`;
+        html += `<option value="__CUSTOM__">✍️ Ketik topik sendiri...</option>`;
+
+        sel.innerHTML = html;
+
+        if (selectedValue) {
+          const exists = [...sel.options].some((o) => o.value === selectedValue);
+          if (exists) {
+            sel.value = selectedValue;
+            $("topicMateri").classList.add("hidden");
+          } else {
+            sel.value = "__CUSTOM__";
+            $("topicMateri").value = selectedValue;
+            $("topicMateri").classList.remove("hidden");
+          }
+        } else if (useWebTopics && webExtractedTopics.length) {
+          sel.value = webExtractedTopics[0];
+          $("topicMateri").classList.add("hidden");
+        }
+
+        if (webExtractedTopics.length) {
+          hint.textContent = `🌐 ${webExtractedTopics.length} topik dari website sudah tersedia di dropdown.`;
+          hint.classList.remove("hidden");
+        } else {
+          hint.classList.add("hidden");
+        }
+      }
+
+      function getSelectedTopicValue() {
+        const selVal = $("topicMateriSelect").value;
+        if (selVal === "__CUSTOM__") return $("topicMateri").value.trim();
+        return selVal.trim();
+      }
+
+      async function handleFetchWebTopics() {
+        const url = $("webUrlInput").value.trim();
+        if (!url) {
+          showToast("Masukkan alamat website (URL) terlebih dahulu.", "warn");
+          $("webUrlInput").focus();
+          return;
+        }
+        if (!getGasUrl()) {
+          showToast("Hubungkan Google Sheets dulu agar backend bisa menarik topik dari website.", "warn");
+          openSheetsModal();
+          return;
+        }
+
+        const btn = $("btnFetchWebTopics");
+        const statusEl = $("uploadStatus");
+        btn.disabled = true;
+        btn.textContent = "⏳ Memuat...";
+        statusEl.classList.remove("hidden");
+        statusEl.textContent = `🔎 Menarik daftar topik materi dari ${url}...`;
+
+        try {
+          const res = await gasPost("fetchWebText", { url });
+          if (!res.success || !res.data) throw new Error(res.message || "Gagal mengambil halaman website.");
+
+          webExtractedTitle = res.data.title || url;
+          webExtractedTopics = extractTopicsFromWebText(res.data.text, res.data.title);
+          if (!webExtractedTopics.length) {
+            throw new Error("Tidak ditemukan daftar topik yang bisa diekstrak dari halaman tersebut.");
+          }
+
+          const webSel = $("webTopicSelect");
+          webSel.innerHTML = webExtractedTopics
+            .map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`)
+            .join("");
+          $("webTopicPickerWrap").classList.remove("hidden");
+
+          // Sinkronkan juga ke dropdown Tab 1
+          populateTopicDropdown("", true);
+
+          statusEl.textContent = `✅ Ditemukan ${webExtractedTopics.length} topik dari "${webExtractedTitle}". Silakan pilih dari dropdown!`;
+          showToast(`${webExtractedTopics.length} topik berhasil ditarik ke dropdown!`, "success");
+        } catch (err) {
+          statusEl.textContent = `❌ ${err.message}`;
+          showToast(err.message, "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "🔎 Tarik Topik";
+        }
+      }
+
       async function handleTopicGenerate(e) {
         e.preventDefault();
         const mapel = $("topicMapel").value.trim();
         const kelas = $("topicKelas").value;
-        const materi = $("topicMateri").value.trim();
+        const materi = getSelectedTopicValue();
         const curriculum = $("quickCurriculum").value;
         const pgCount = getRequestedPgCount();
         const jenis_soal = getSelectedQuestionTypes();
 
         if (!mapel || !materi) {
-          showToast("Isi Mata Pelajaran dan Materi terlebih dahulu.", "warn");
+          showToast("Pilih Mata Pelajaran dan Topik/Materi terlebih dahulu.", "warn");
           return;
         }
         if (!Object.values(jenis_soal).some(Boolean)) {
@@ -3284,6 +3688,20 @@
       // EVENT LISTENERS & INISIALISASI
       // ======================================================================
       function bindEvents() {
+        $("btnAdminToggle").addEventListener("click", () => {
+          if (isAdminActive()) logoutAdmin();
+          else openAdminLoginModal();
+        });
+        $("btnCloseAdminLogin").addEventListener("click", () => $("adminLoginModal").classList.add("hidden"));
+        $("adminLoginForm").addEventListener("submit", handleAdminLoginSubmit);
+        $("btnAdminFirstSetup").addEventListener("click", () => {
+          if (getGasUrl()) return;
+          $("adminLoginModal").classList.add("hidden");
+          $("gasUrlInput").value = "";
+          $("sheetsTestMsg").classList.add("hidden");
+          $("sheetsModal").classList.remove("hidden");
+        });
+
         $("btnOpenSheets").addEventListener("click", openSheetsModal);
         $("btnCloseSheets").addEventListener("click", () => $("sheetsModal").classList.add("hidden"));
         $("btnTestSheets").addEventListener("click", () => testSheetsConnection($("gasUrlInput").value));
@@ -3322,6 +3740,23 @@
         $("tabBtnWeb").addEventListener("click", () => switchHeroTab("web"));
         $("topicForm").addEventListener("submit", handleTopicGenerate);
         $("webForm").addEventListener("submit", handleUrlGenerate);
+        $("btnFetchWebTopics").addEventListener("click", handleFetchWebTopics);
+        $("btnApplyWebTopics").addEventListener("click", () => {
+          const picked = $("webTopicSelect").value;
+          if (!$("topicMapel").value.trim() && $("webMapelInput").value.trim()) {
+            $("topicMapel").value = $("webMapelInput").value.trim();
+          }
+          populateTopicDropdown(picked, true);
+          switchHeroTab("topic");
+          showToast("Topik website sudah diterapkan ke dropdown Tab Isi 3 Kolom!", "success");
+        });
+        $("topicMapel").addEventListener("input", () => populateTopicDropdown(getSelectedTopicValue()));
+        $("topicMapel").addEventListener("change", () => populateTopicDropdown(getSelectedTopicValue()));
+        $("topicMateriSelect").addEventListener("change", () => {
+          const isCustom = $("topicMateriSelect").value === "__CUSTOM__";
+          $("topicMateri").classList.toggle("hidden", !isCustom);
+          if (isCustom) $("topicMateri").focus();
+        });
         document.querySelectorAll("[data-pg-preset]").forEach((btn) => {
           btn.addEventListener("click", () => {
             $("quickPgCount").value = btn.getAttribute("data-pg-preset");
@@ -3332,8 +3767,7 @@
             const [m, k, t] = btn.getAttribute("data-sample").split("|");
             $("topicMapel").value = m;
             $("topicKelas").value = k;
-            $("topicMateri").value = t;
-            $("topicMateri").focus();
+            populateTopicDropdown(t);
           });
         });
 
@@ -3372,7 +3806,7 @@
         });
 
         // Tutup modal saat klik area luar
-        ["formModal", "sheetsModal", "aiModal"].forEach((mid) => {
+        ["formModal", "sheetsModal", "aiModal", "adminLoginModal"].forEach((mid) => {
           $(mid).addEventListener("click", (e) => {
             if (e.target === $(mid)) $(mid).classList.add("hidden");
           });
@@ -3391,6 +3825,8 @@
         }
         saveLocal();
         bindEvents();
+        populateTopicDropdown();
+        updateAdminUI();
         updateConnectionUI();
         renderList();
         if (lkpdList.length) openPreview(lkpdList[0].id, false);
