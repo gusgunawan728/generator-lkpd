@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generator LKPD Kurikulum Merdeka (.docx)</title>
+  <title>Generator LKPD Plus — Multi Kurikulum (.docx)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Library Ekstraksi DOCX & PDF di Browser -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -18,61 +18,92 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg transition-all"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg transition-all no-print"></div>
 
   <!-- Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
           L
         </div>
-        <div>
-          <h1 class="font-bold text-slate-900 leading-tight text-base sm:text-lg">Generator LKPD Plus</h1>
-          <p class="text-xs text-slate-500">Kurikulum Merdeka • Desain Berwarna → Export .docx</p>
+        <div class="truncate">
+          <h1 class="font-extrabold text-slate-900 leading-tight text-sm sm:text-base truncate">Generator LKPD Plus</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">Semua Mapel • KBC • Deep Learning Madrasah • Kemendikbud</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <button id="btnConnectSheets" onclick="openSheetsModal()" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
           <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
           <span id="statusText" class="hidden sm:inline">Hubungkan Sheets</span>
         </button>
         <button onclick="pullFromSheets()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition" title="Tarik data terbaru dari Google Sheets">
-          ↻ Tarik Data
+          ↻ <span class="hidden md:inline">Tarik Data</span>
         </button>
-        <button onclick="openFormModal()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">
-          + Buat LKPD
+        <button onclick="openFormModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">
+          + Buat Manual
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Panel Upload Dokumen Cepat -->
-    <section class="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl p-6 text-white shadow-sm no-print">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <h2 class="text-lg sm:text-xl font-bold">Buat LKPD Otomatis dari Modul / RPP / Ebook</h2>
-          <p class="text-sm text-emerald-50">Unggah file <strong>.docx, .pdf, .txt, atau .md</strong>. Hasilnya langsung tampil dalam <strong>desain berwarna 2 kolom</strong> siap unduh sebagai <strong>.docx</strong>.</p>
+    <!-- Panel Upload Dokumen & Pengaturan AI -->
+    <section class="bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-700 rounded-2xl p-5 sm:p-6 text-white shadow-md no-print">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-2 max-w-2xl">
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full">
+            ✨ AI Otomatis • Multi-Kurikulum • Versi Siswa &amp; Guru
+          </span>
+          <h2 class="text-lg sm:text-2xl font-extrabold leading-snug">Buat LKPD Berwarna dari Ebook, Modul, atau RPP</h2>
+          <p class="text-xs sm:text-sm text-emerald-50 leading-relaxed">
+            Unggah file <strong>.pdf, .docx, .txt, atau .md</strong>. AI membaca isi dokumen lalu otomatis menyusun <strong>Kartu Kosakata/Konsep</strong>, <strong>Soal Pilihan Ganda</strong>, <strong>Isian Singkat</strong>, <strong>Menjodohkan</strong>, <strong>Uraian &amp; Refleksi</strong>, lengkap dengan <strong>Kunci Jawaban (Versi Guru)</strong>.
+          </p>
         </div>
-        <label class="cursor-pointer inline-flex items-center justify-center gap-2 bg-white text-emerald-700 font-semibold text-sm px-5 py-3 rounded-xl shadow hover:bg-emerald-50 transition shrink-0">
-          <span>📄 Upload Dokumen</span>
-          <input id="quickUploadInput" type="file" accept=".txt,.md,.docx,.pdf" class="hidden" onchange="handleQuickUpload(event)" />
-        </label>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+          <div class="bg-white/10 border border-white/20 rounded-xl p-3 text-xs space-y-1.5 min-w-[240px]">
+            <label for="aiCurriculum" class="block font-semibold text-emerald-50">Pilih Kurikulum Acuan</label>
+            <select id="aiCurriculum" class="w-full px-2.5 py-1.5 rounded-lg bg-white text-slate-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-300">
+              <option value="Kurikulum Berbasis Cinta (KBC) - Kemenag/Madrasah">💖 Kurikulum Berbasis Cinta (KBC) — Madrasah</option>
+              <option value="Kurikulum Berbasis Deep Learning - Madrasah">🧠 Deep Learning — Madrasah</option>
+              <option value="Kurikulum Nasional (Kemendikdasmen/Kemendikbud)">🇮🇩 Kurikulum Nasional (Kemendikbud)</option>
+              <option value="Kurikulum Merdeka">📘 Kurikulum Merdeka</option>
+            </select>
+            <label for="aiSubjectHint" class="block font-semibold text-emerald-50 pt-1">Mapel / Jenjang (Opsional)</label>
+            <input id="aiSubjectHint" type="text" placeholder="Contoh: IPA Kelas VIII / Bahasa Arab"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-white text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-amber-300" />
+            <label for="aiPgCount" class="block font-semibold text-emerald-50 pt-1">Jumlah Soal Pilihan Ganda</label>
+            <select id="aiPgCount" class="w-full px-2.5 py-1.5 rounded-lg bg-white text-slate-800 text-xs focus:outline-none">
+              <option value="5">5 Soal Pilihan Ganda</option>
+              <option value="10" selected>10 Soal Pilihan Ganda</option>
+              <option value="15">15 Soal Pilihan Ganda</option>
+            </select>
+          </div>
+
+          <label class="cursor-pointer inline-flex flex-col items-center justify-center gap-1.5 bg-white text-emerald-800 font-bold text-sm px-6 py-5 rounded-xl shadow-lg hover:bg-emerald-50 transition text-center min-h-[110px]">
+            <span class="text-2xl">📄</span>
+            <span>Upload Dokumen</span>
+            <span class="text-[11px] font-normal text-slate-500">.pdf / .docx / .txt / .md</span>
+            <input id="quickUploadInput" type="file" accept=".txt,.md,.docx,.pdf" class="hidden" onchange="handleQuickUpload(event)" />
+          </label>
+        </div>
       </div>
-      <div id="uploadStatus" class="mt-3 text-xs text-emerald-100 hidden"></div>
+
+      <!-- Status Proses Upload / AI -->
+      <div id="uploadStatus" class="mt-4 text-xs bg-white/15 border border-white/25 rounded-lg px-4 py-2.5 hidden flex items-center gap-2"></div>
     </section>
 
-    <!-- Toolbar Data & Produktivitas -->
+    <!-- Daftar Arsip LKPD -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden no-print">
       <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="relative flex-1 max-w-md">
-          <input id="searchInput" type="text" oninput="renderList()" placeholder="Cari judul LKPD, mapel, kelas, atau guru..."
+          <input id="searchInput" type="text" oninput="renderList()" placeholder="Cari judul LKPD, mapel, kurikulum, atau guru..."
             class="w-full pl-9 pr-4 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
         </div>
@@ -86,13 +117,12 @@
         </div>
       </div>
 
-      <!-- Tabel Daftar LKPD -->
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
           <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
             <tr>
-              <th class="px-4 py-3 font-semibold">Judul LKPD & Sumber</th>
-              <th class="px-4 py-3 font-semibold">Mapel / Fase</th>
+              <th class="px-4 py-3 font-semibold">Judul LKPD &amp; Sumber</th>
+              <th class="px-4 py-3 font-semibold">Mapel / Kurikulum</th>
               <th class="px-4 py-3 font-semibold">Guru / Sekolah</th>
               <th class="px-4 py-3 font-semibold">Tanggal</th>
               <th class="px-4 py-3 font-semibold text-right">Aksi</th>
@@ -106,31 +136,48 @@
       </div>
     </section>
 
-    <!-- Area Pratinjau LKPD untuk Cetak & Export .docx -->
+    <!-- Area Pratinjau LKPD Berwarna (.docx) -->
     <section id="previewSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 print-area hidden">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-200 no-print">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-200 no-print">
         <div>
-          <h3 class="font-bold text-slate-800">Pratinjau Dokumen LKPD Berwarna (.docx)</h3>
-          <p class="text-xs text-slate-500">Tampilan ini akan dipertahankan saat Anda menekan Download .docx atau Print.</p>
+          <h3 class="font-extrabold text-slate-900 text-base">Pratinjau Dokumen LKPD Berwarna (.docx)</h3>
+          <p class="text-xs text-slate-500">Pilih mode <strong>Siswa</strong> (tanpa kunci) atau <strong>Guru</strong> (lengkap dengan kunci jawaban &amp; pembahasan).</p>
         </div>
-        <div class="flex flex-wrap gap-2">
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Toggle Mode Siswa / Guru -->
+          <div class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-xs font-semibold">
+            <button id="btnModeStudent" onclick="setPreviewMode('student')" class="px-3 py-1.5 rounded-md bg-white text-emerald-700 shadow-sm transition">
+              👨‍🎓 Versi Siswa
+            </button>
+            <button id="btnModeTeacher" onclick="setPreviewMode('teacher')" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">
+              👩‍🏫 Versi Guru (+ Kunci)
+            </button>
+          </div>
+
           <button id="btnDownloadDocx" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition shadow-sm">
             ⬇️ Download .docx
           </button>
           <button id="btnSharePreview" class="px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">
-            🔗 Share Ringkasan
+            🔗 Share
           </button>
-          <button onclick="document.getElementById('previewSection').classList.add('hidden')" class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100 transition">
+          <button onclick="document.getElementById('previewSection').classList.add('hidden')" class="px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100 transition">
             Tutup
           </button>
         </div>
       </div>
-      <div id="previewContent" class="max-w-none"></div>
+
+      <div id="previewContent" class="max-w-none overflow-x-auto"></div>
     </section>
 
   </main>
 
-  <!-- Modal Form Tambah / Edit LKPD -->
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
+    Generator LKPD Plus • Mendukung KBC (Madrasah), Deep Learning Madrasah, &amp; Kurikulum Kemendikbud • Ekspor langsung ke Microsoft Word (.docx)
+  </footer>
+
+  <!-- Modal Form Tambah / Edit Manual -->
   <div id="formModal" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-slate-200">
       <div class="p-5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
@@ -142,7 +189,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Judul LKPD *</label>
-            <input id="f_judul_lkpd" required type="text" placeholder="Contoh: أَدَوَاتُ الْمَدْرَسَةِ - Peralatan Sekolah"
+            <input id="f_judul_lkpd" required type="text" placeholder="Contoh: أَدَوَاتُ الْمَدْرَسَةِ (Peralatan Sekolah)"
               class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
           </div>
           <div>
@@ -161,7 +208,7 @@
               class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Semester & Alokasi Waktu</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Semester &amp; Alokasi Waktu</label>
             <div class="grid grid-cols-2 gap-2">
               <select id="f_semester" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-emerald-500">
                 <option value="Ganjil">Ganjil</option>
@@ -177,32 +224,41 @@
               class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Sumber Dokumen (Modul/RPP/Ebook)</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Sumber Dokumen (Ebook/Modul/RPP)</label>
             <input id="f_sumber_dokumen" type="text" placeholder="Nama file atau input manual"
               class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kurikulum Acuan</label>
+            <select id="f_kurikulum" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-emerald-500">
+              <option value="Kurikulum Berbasis Cinta (KBC) - Kemenag/Madrasah">Kurikulum Berbasis Cinta (KBC) — Madrasah</option>
+              <option value="Kurikulum Berbasis Deep Learning - Madrasah">Kurikulum Berbasis Deep Learning — Madrasah</option>
+              <option value="Kurikulum Nasional (Kemendikdasmen/Kemendikbud)">Kurikulum Nasional (Kemendikdasmen / Kemendikbud)</option>
+              <option value="Kurikulum Merdeka">Kurikulum Merdeka</option>
+            </select>
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">
-            Kosakata / Ringkasan Materi <span class="text-slate-400 font-normal">(Pisahkan dengan ; atau Enter &amp; tanda = agar otomatis jadi kartu!)</span>
+            Kosakata / Konsep Inti <span class="text-slate-400 font-normal">(Pisahkan dengan ; atau Enter &amp; tanda = agar otomatis jadi kartu!)</span>
           </label>
           <textarea id="f_materi_ringkas" rows="3" placeholder="قَلَمٌ = Pena; كِتَابٌ = Buku; دَفْتَرٌ = Buku tulis; رَصَاصٌ = Pensil; مِمْحَاةٌ = Penghapus"
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">A. Soal Pilihan Ganda (Kolom Kiri Biru)</label>
-          <textarea id="f_soal_evaluasi" rows="4" placeholder="1. Arti قَلَمٌ adalah ...\n   a. Penghapus  b. Pena  c. Tas"
+          <textarea id="f_soal_evaluasi" rows="4" placeholder="1. Arti قَلَمٌ adalah ...\n   a. Penghapus  b. Pena  c. Tas\n[Kunci: b | Pembahasan: Qalamun artinya pena.]"
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">B. Isian Singkat / Langkah Aktivitas (Kolom Kanan Hijau)</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">B. Isian Singkat / Aktivitas (Kolom Kanan Hijau)</label>
           <textarea id="f_aktivitas_lkpd" rows="3" placeholder="1. Pena dalam bahasa Arab adalah ____________\n2. Buku dalam bahasa Arab adalah ____________"
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">D. Capaian &amp; Tujuan Pembelajaran (CP/TP)</label>
-          <textarea id="f_cp_tp" rows="2" placeholder="Tuliskan CP dan TP sesuai Kurikulum Merdeka..."
+          <textarea id="f_cp_tp" rows="2" placeholder="Tuliskan CP dan TP sesuai kurikulum acuan..."
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
         </div>
         <div>
@@ -242,14 +298,14 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "lkpd_plus_data_v1";
+    const STORAGE_KEY = "lkpd_plus_multi_v2";
     const GAS_URL_KEY = "lkpd_plus_gas_url";
+    const apiKey = ""; // Disediakan otomatis oleh runtime Canvas
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    // Contoh awal langsung memakai format kartu kosakata & 2 kolom berwarna
     const INITIAL_DATA = [
       {
         id: "LKPD-1001",
@@ -262,15 +318,18 @@
         alokasi_waktu: "2 x 40 Menit",
         nama_guru: "Agus Gunawan, M.Pd.",
         sumber_dokumen: "Modul_Ajar_Bahasa_Arab_Bab1.docx",
-        cp_tp: "Peserta didik mampu memahami informasi tersurat tentang peralatan sekolah (Adawatul Madrasah) dan menggunakan kosakata secara tepat.",
+        kurikulum: "Kurikulum Berbasis Cinta (KBC) - Kemenag/Madrasah",
+        cp_tp: "Peserta didik mampu memahami kosakata peralatan sekolah dengan penuh cinta ilmu (mahabbah), rasa syukur, dan merawat perlengkapan belajar sebagai amanah.",
         materi_ringkas: "قَلَمٌ = Pena; رَصَاصٌ = Pensil; دَفْتَرٌ = Buku tulis; كِتَابٌ = Buku; مِمْحَاةٌ = Penghapus; مِسْطَرَةٌ = Penggaris; حَقِيْبَةٌ = Tas; مِبْرَاةٌ = Rautan; مِقَصٌّ = Gunting; سَبُّوْرَةٌ = Papan tulis",
         aktivitas_lkpd: "1. Pena dalam bahasa Arab adalah ________________\n2. Buku dalam bahasa Arab adalah ________________\n3. Tas dalam bahasa Arab adalah _________________\n4. Pensil dalam bahasa Arab adalah ______________\n5. Penghapus dalam bahasa Arab adalah ___________",
-        soal_evaluasi: "1. Arti قَلَمٌ adalah ...\n   a. Penghapus  b. Pena  c. Tas\n2. Arti كِتَابٌ adalah ...\n   a. Buku  b. Pensil  c. Penggaris\n3. دَفْتَرٌ berarti ...\n   a. Buku tulis  b. Tas  c. Gunting\n4. Arti مِمْحَاةٌ adalah ...\n   a. Penggaris  b. Penghapus  c. Pena\n5. مِسْطَرَةٌ berarti ...\n   a. Penggaris  b. Tas  c. Buku",
-        refleksi: "Bagian mana yang paling mudah dipahami dari materi peralatan sekolah ini?"
+        soal_evaluasi: "1. Arti قَلَمٌ adalah ...\n   a. Penghapus  b. Pena  c. Tas\n[Kunci: b | Pembahasan: Qalamun artinya pena.]\n2. Arti كِتَابٌ adalah ...\n   a. Buku  b. Pensil  c. Penggaris\n[Kunci: a | Pembahasan: Kitabun artinya buku.]\n3. دَفْتَرٌ berarti ...\n   a. Buku tulis  b. Tas  c. Gunting\n[Kunci: a | Pembahasan: Daftarun artinya buku tulis.]\n4. Arti مِمْحَاةٌ adalah ...\n   a. Penggaris  b. Penghapus  c. Pena\n[Kunci: b | Pembahasan: Mimhatun artinya penghapus.]\n5. مِسْطَرَةٌ berarti ...\n   a. Penggaris  b. Tas  c. Buku\n[Kunci: a | Pembahasan: Mistharatun artinya penggaris.]",
+        refleksi: "Bagaimana cara kita menunjukkan rasa cinta ilmu melalui merawat peralatan sekolah dengan baik?"
       }
     ];
 
     let lkpdList = [];
+    let currentPreviewId = null;
+    let currentPreviewMode = "student"; // 'student' | 'teacher'
 
     function initApp() {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -301,9 +360,9 @@
     function showToast(msg, isError = false) {
       const el = document.getElementById("toast");
       el.textContent = msg;
-      el.className = `fixed bottom-5 right-5 z-50 text-white text-sm px-4 py-3 rounded-xl shadow-lg ${isError ? "bg-rose-600" : "bg-slate-900"}`;
+      el.className = `fixed bottom-5 right-5 z-50 text-white text-sm px-4 py-3 rounded-xl shadow-lg no-print ${isError ? "bg-rose-600" : "bg-slate-900"}`;
       el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 3000);
+      setTimeout(() => el.classList.add("hidden"), 3200);
     }
 
     function updateConnectionUI() {
@@ -389,12 +448,13 @@
       }
     }
 
+    // === EKSTRAKSI DOKUMEN + AI GENERATOR ===
     async function handleQuickUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
       const statusEl = document.getElementById("uploadStatus");
       statusEl.classList.remove("hidden");
-      statusEl.textContent = `⏳ Membaca dokumen: ${file.name}...`;
+      statusEl.innerHTML = `⏳ Membaca dokumen: <strong>${escapeHtml(file.name)}</strong>...`;
 
       try {
         let extractedText = "";
@@ -409,45 +469,120 @@
         } else if (ext === "pdf") {
           const arrayBuffer = await file.arrayBuffer();
           const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-          const maxPages = Math.min(pdf.numPages, 10);
+          const maxPages = Math.min(pdf.numPages, 12);
           for (let i = 1; i <= maxPages; i++) {
             const page = await pdf.getPage(i);
             const content = await page.getTextContent();
             extractedText += content.items.map(item => item.str).join(" ") + "\n";
           }
         } else {
-          showToast("Format file tidak didukung. Gunakan .docx, .pdf, .txt, atau .md", true);
+          showToast("Format tidak didukung. Gunakan .pdf, .docx, .txt, atau .md", true);
           statusEl.classList.add("hidden");
           return;
         }
 
         const cleanText = extractedText.replace(/\s+/g, " ").trim();
-        const snippet = cleanText.slice(0, 700) + (cleanText.length > 700 ? "..." : "");
+        if (!cleanText || cleanText.length < 20) {
+          throw new Error("Teks pada dokumen terlalu sedikit atau berupa gambar hasil scan.");
+        }
 
-        statusEl.textContent = `✅ Berhasil mengekstrak ${file.name}. Membuka form LKPD...`;
-        setTimeout(() => statusEl.classList.add("hidden"), 3000);
+        statusEl.innerHTML = `🤖 AI sedang menganalisis isi <strong>${escapeHtml(file.name)}</strong> &amp; menyusun LKPD berwarna...`;
 
-        openFormModal({
-          judul_lkpd: file.name.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " "),
-          satuan_pendidikan: "",
-          mata_pelajaran: "",
-          fase_kelas: "Fase D / Kelas VII",
+        const generated = await generateLkpdFromText(file.name, cleanText);
+
+        const newItem = {
+          id: "LKPD-" + Date.now().toString().slice(-6),
+          tanggal: new Date().toLocaleDateString("id-ID"),
+          judul_lkpd: generated.judul_lkpd || file.name.replace(/\.[^/.]+$/, ""),
+          satuan_pendidikan: "Satuan Pendidikan",
+          mata_pelajaran: generated.mata_pelajaran || document.getElementById("aiSubjectHint").value.trim() || "Mata Pelajaran",
+          fase_kelas: generated.fase_kelas || "Fase D / Kelas VII",
           semester: "Ganjil",
           alokasi_waktu: "2 x 40 Menit",
-          nama_guru: "",
+          nama_guru: "Guru Pengampu",
           sumber_dokumen: file.name,
-          cp_tp: "Disusun berdasarkan Capaian Pembelajaran (CP) Kurikulum Merdeka pada dokumen " + file.name + ".",
-          materi_ringkas: snippet || "Kosakata 1 = Arti 1; Kosakata 2 = Arti 2; Kosakata 3 = Arti 3",
-          aktivitas_lkpd: "1. Lengkapilah titik-titik berikut sesuai materi:\n   a. ______________________\n   b. ______________________\n2. Diskusikan jawaban bersama teman sebangku.",
-          soal_evaluasi: "1. Pertanyaan pertama berdasarkan dokumen ...\n   a. Pilihan A  b. Pilihan B  c. Pilihan C\n2. Pertanyaan kedua berdasarkan dokumen ...\n   a. Pilihan A  b. Pilihan B  c. Pilihan C",
-          refleksi: "Apa hal baru yang kamu pelajari hari ini?"
-        });
+          kurikulum: document.getElementById("aiCurriculum").value,
+          cp_tp: generated.cp_tp || "",
+          materi_ringkas: generated.materi_ringkas || "",
+          aktivitas_lkpd: generated.aktivitas_lkpd || "",
+          soal_evaluasi: generated.soal_evaluasi || "",
+          refleksi: generated.refleksi || ""
+        };
+
+        lkpdList.unshift(newItem);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lkpdList));
+        syncToSheets("create", newItem);
+        renderList();
+        previewLkpd(newItem.id, true);
+
+        statusEl.innerHTML = `✅ Selesai! LKPD <strong>${escapeHtml(newItem.judul_lkpd)}</strong> berhasil dibuat otomatis.`;
+        setTimeout(() => statusEl.classList.add("hidden"), 4000);
+        showToast("LKPD otomatis berhasil dibuat dari dokumen!");
       } catch (err) {
-        showToast("Gagal membaca dokumen. Pastikan file tidak rusak/terkunci.", true);
-        statusEl.classList.add("hidden");
+        console.error(err);
+        statusEl.innerHTML = `⚠️ ${escapeHtml(err.message || "Gagal memproses dokumen.")} Membuka form manual...`;
+        showToast("Gagal memproses AI, silakan lengkapi di form manual.", true);
       } finally {
         event.target.value = "";
       }
+    }
+
+    async function generateLkpdFromText(fileName, extractedText) {
+      const subjectHint = document.getElementById("aiSubjectHint").value.trim();
+      const pgCount = parseInt(document.getElementById("aiPgCount").value, 10) || 10;
+      const curriculum = document.getElementById("aiCurriculum").value;
+      const truncated = extractedText.slice(0, 12000);
+
+      const prompt = `
+Anda adalah Guru Ahli dan Pengembang Kurikulum Indonesia yang menyusun LKPD (Lembar Kerja Peserta Didik) profesional.
+Analisislah teks dokumen pembelajaran / ebook berikut dan buatlah LKPD yang SANGAT AKURAT sesuai isi dokumen tersebut (jangan mengarang di luar topik).
+Sesuaikan pendekatan, bahasa, CP/TP, dan refleksi dengan kurikulum acuan berikut:
+**${curriculum}**
+- Jika Kurikulum Berbasis Cinta (KBC) Madrasah: tekankan nilai kasih sayang (mahabbah), empati, akhlak mulia, cinta ilmu, dan cinta sesama/alam.
+- Jika Kurikulum Berbasis Deep Learning Madrasah: tekankan pembelajaran mendalam (mindful, meaningful, joyful learning), berpikir kritis, dan integrasi nilai keislaman.
+- Jika Kurikulum Nasional (Kemendikdasmen/Kemendikbud): tekankan capaian pembelajaran terkini dan pembelajaran mendalam yang kontekstual.
+
+Perbarui informasi jika relevan dengan pengetahuan terkini mata pelajaran tersebut.
+
+Nama File: ${fileName}
+Petunjuk Mapel/Jenjang dari Guru: ${subjectHint || "Deteksi otomatis dari isi dokumen"}
+Jumlah Soal Pilihan Ganda yang diminta: ${pgCount}
+
+Kembalikan HANYA JSON murni dengan struktur kunci berikut (tanpa markdown backticks):
+{
+  "judul_lkpd": "Judul singkat menarik sesuai materi",
+  "mata_pelajaran": "Nama mata pelajaran",
+  "fase_kelas": "Fase / Kelas yang sesuai",
+  "cp_tp": "Capaian dan Tujuan Pembelajaran sesuai kurikulum acuan",
+  "materi_ringkas": "Daftar 8-10 konsep/kosakata inti dipisahkan tanda titik koma (;) dan tanda sama dengan (=), contoh: Istilah 1 = Arti singkat 1; Istilah 2 = Arti singkat 2",
+  "aktivitas_lkpd": "5 soal isian singkat dengan titik-titik kosong berdasarkan materi",
+  "soal_evaluasi": "${pgCount} soal pilihan ganda (a, b, c). Setelah setiap soal, tulis baris baru: [Kunci: a | Pembahasan: penjelasan singkat]",
+  "refleksi": "1-2 pertanyaan refleksi bermakna untuk peserta didik"
+}
+
+Isi Dokumen:
+${truncated}
+      `.trim();
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        tools: [{ google_search: {} }],
+        generationConfig: {
+          responseMimeType: "application/json"
+        }
+      };
+
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) throw new Error("Koneksi ke layanan AI gagal (" + res.status + ").");
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      return JSON.parse(rawText);
     }
 
     function openFormModal(prefill = null) {
@@ -456,7 +591,7 @@
       document.getElementById("modalTitle").textContent = prefill && prefill.id ? "Edit LKPD" : "Buat LKPD Baru";
 
       if (prefill) {
-        const fields = ["judul_lkpd", "satuan_pendidikan", "mata_pelajaran", "fase_kelas", "semester", "alokasi_waktu", "nama_guru", "sumber_dokumen", "cp_tp", "materi_ringkas", "aktivitas_lkpd", "soal_evaluasi", "refleksi"];
+        const fields = ["judul_lkpd", "satuan_pendidikan", "mata_pelajaran", "fase_kelas", "semester", "alokasi_waktu", "nama_guru", "sumber_dokumen", "kurikulum", "cp_tp", "materi_ringkas", "aktivitas_lkpd", "soal_evaluasi", "refleksi"];
         fields.forEach(f => {
           const el = document.getElementById("f_" + f);
           if (el && prefill[f] !== undefined) el.value = prefill[f];
@@ -486,6 +621,7 @@
         alokasi_waktu: document.getElementById("f_alokasi_waktu").value.trim(),
         nama_guru: document.getElementById("f_nama_guru").value.trim(),
         sumber_dokumen: document.getElementById("f_sumber_dokumen").value.trim() || "Input Manual",
+        kurikulum: document.getElementById("f_kurikulum").value,
         cp_tp: document.getElementById("f_cp_tp").value.trim(),
         materi_ringkas: document.getElementById("f_materi_ringkas").value.trim(),
         aktivitas_lkpd: document.getElementById("f_aktivitas_lkpd").value.trim(),
@@ -510,7 +646,6 @@
     }
 
     function deleteLkpd(id) {
-      if (!confirm("Hapus LKPD ini?")) return;
       const target = lkpdList.find(x => x.id === id);
       lkpdList = lkpdList.filter(x => x.id !== id);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(lkpdList));
@@ -522,7 +657,7 @@
     function renderList() {
       const q = document.getElementById("searchInput").value.toLowerCase();
       const filtered = lkpdList.filter(x =>
-        (x.judul_lkpd + " " + x.mata_pelajaran + " " + x.fase_kelas + " " + x.nama_guru + " " + x.sumber_dokumen)
+        (x.judul_lkpd + " " + x.mata_pelajaran + " " + x.fase_kelas + " " + x.nama_guru + " " + (x.kurikulum || "") + " " + x.sumber_dokumen)
           .toLowerCase().includes(q)
       );
 
@@ -543,8 +678,8 @@
             <div class="text-xs text-slate-500">Sumber: ${escapeHtml(item.sumber_dokumen)}</div>
           </td>
           <td class="px-4 py-3">
-            <div class="font-medium text-slate-800">${escapeHtml(item.mata_pelajaran)}</div>
-            <div class="text-xs text-slate-500">${escapeHtml(item.fase_kelas)} • ${escapeHtml(item.semester)}</div>
+            <div class="font-medium text-slate-800">${escapeHtml(item.mata_pelajaran)} • ${escapeHtml(item.fase_kelas)}</div>
+            <div class="text-xs text-emerald-700 font-medium">${escapeHtml(item.kurikulum || "Kurikulum Berbasis Cinta (KBC)")}</div>
           </td>
           <td class="px-4 py-3">
             <div class="text-slate-800">${escapeHtml(item.nama_guru)}</div>
@@ -561,9 +696,39 @@
       `).join("");
     }
 
-    // === TEMPLATE LKPD BERWARNA 2 KOLOM (SEPERTI GAMBAR 2) ===
-    function buildLkpdHtml(item) {
+    function setPreviewMode(mode) {
+      currentPreviewMode = mode;
+      const btnS = document.getElementById("btnModeStudent");
+      const btnT = document.getElementById("btnModeTeacher");
+      if (mode === "student") {
+        btnS.className = "px-3 py-1.5 rounded-md bg-white text-emerald-700 shadow-sm transition";
+        btnT.className = "px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition";
+      } else {
+        btnT.className = "px-3 py-1.5 rounded-md bg-amber-500 text-white shadow-sm transition";
+        btnS.className = "px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition";
+      }
+      if (currentPreviewId) previewLkpd(currentPreviewId, false);
+    }
+
+    function formatQuestionsForMode(rawText, mode) {
+      const lines = (rawText || "").split("\n");
+      const out = [];
+      for (const line of lines) {
+        const isAnswerLine = /^\[?\s*kunci\s*:/i.test(line.trim());
+        if (isAnswerLine) {
+          if (mode === "teacher") {
+            out.push(`<div style="background:#fef3c7; border-left:3px solid #f59e0b; padding:3px 8px; margin:2px 0 8px; font-size:8.5pt; color:#92400e; font-weight:bold;">🔑 ${escapeHtml(line.replace(/^\[|\]$/g, ""))}</div>`);
+          }
+        } else if (line.trim() !== "") {
+          out.push(`<div style="margin-bottom:2px;">${escapeHtml(line)}</div>`);
+        }
+      }
+      return out.join("");
+    }
+
+    function buildLkpdHtml(item, mode = "student") {
       const nl2br = (t) => escapeHtml(t || "").replace(/\n/g, "<br/>");
+      const isTeacher = mode === "teacher";
 
       const materiLines = (item.materi_ringkas || "")
         .split(/\n|;/)
@@ -581,8 +746,8 @@
             const bawah = parts[1] ? "= " + escapeHtml(parts[1].trim()) : "";
             return `
               <td style="width: 20%; text-align: center; padding: 8px 4px; border: 1px dashed #cbd5e1; background: #ffffff; vertical-align: middle;">
-                <div style="font-size: 13pt; font-weight: bold; color: #0f172a; margin-bottom: 2px;">${atas}</div>
-                <div style="font-size: 9pt; color: #475569;">${bawah}</div>
+                <div style="font-size: 12pt; font-weight: bold; color: #0f172a; margin-bottom: 2px;">${atas}</div>
+                <div style="font-size: 8.5pt; color: #475569;">${bawah}</div>
               </td>
             `;
           }).join("");
@@ -590,39 +755,44 @@
         }
         kosakataHtml = `<table style="width: 100%; border-collapse: separate; border-spacing: 6px;">${cells.join("")}</table>`;
       } else {
-        kosakataHtml = `<div style="padding: 8px 12px; font-size: 10pt; color: #334155;">${nl2br(item.materi_ringkas)}</div>`;
+        kosakataHtml = `<div style="padding: 8px 12px; font-size: 9.5pt; color: #334155;">${nl2br(item.materi_ringkas)}</div>`;
       }
 
       return `
-        <div style="font-family: 'Segoe UI', Calibri, Arial, sans-serif; color: #1e293b; background: #f8fafc; padding: 14px; border-radius: 12px; border: 2px solid #bfdbfe;">
+        <div style="font-family: 'Segoe UI', Calibri, Arial, sans-serif; color: #1e293b; background: #f8fafc; padding: 14px; border-radius: 12px; border: 2px solid ${isTeacher ? '#f59e0b' : '#bfdbfe'};">
+
+          ${isTeacher ? `<div style="text-align:center; background:#f59e0b; color:#fff; font-weight:bold; font-size:9.5pt; padding:4px; border-radius:6px; margin-bottom:8px;">🔑 DOKUMEN KHUSUS GURU — DILENGKAPI KUNCI JAWABAN &amp; PEMBAHASAN</div>` : ''}
 
           <!-- HEADER BERWARNA -->
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">
             <tr>
-              <td style="width: 16%; text-align: center; vertical-align: middle; font-size: 26pt;">👦🏻👧🏻</td>
-              <td style="width: 68%; text-align: center; vertical-align: middle; padding: 4px;">
-                <div style="font-size: 18pt; font-weight: bold; color: #1e3a8a; letter-spacing: 0.5px;">${escapeHtml(item.judul_lkpd)}</div>
-                <div style="display: inline-block; background: #e11d48; color: #ffffff; font-size: 10pt; font-weight: bold; padding: 4px 16px; border-radius: 999px; margin-top: 6px;">
+              <td style="width: 15%; text-align: center; vertical-align: middle; font-size: 26pt;">👦🏻👧🏻</td>
+              <td style="width: 70%; text-align: center; vertical-align: middle; padding: 4px;">
+                <div style="font-size: 17pt; font-weight: bold; color: #1e3a8a; letter-spacing: 0.4px;">${escapeHtml(item.judul_lkpd)}</div>
+                <div style="display: inline-block; background: #e11d48; color: #ffffff; font-size: 9.5pt; font-weight: bold; padding: 4px 16px; border-radius: 999px; margin-top: 5px;">
                   ${escapeHtml(item.mata_pelajaran)} • ${escapeHtml(item.fase_kelas)} • ${escapeHtml(item.satuan_pendidikan)}
                 </div>
+                <div style="font-size: 8.5pt; font-weight: bold; color: #0f766e; margin-top: 4px;">
+                  ${escapeHtml(item.kurikulum || "Kurikulum Berbasis Cinta (KBC) - Kemenag/Madrasah")}
+                </div>
               </td>
-              <td style="width: 16%; text-align: center; vertical-align: middle; font-size: 26pt;">🎒📚</td>
+              <td style="width: 15%; text-align: center; vertical-align: middle; font-size: 26pt;">🎒📚</td>
             </tr>
           </table>
 
           <!-- BARIS IDENTITAS SISWA -->
-          <table style="width: 100%; border-collapse: collapse; background: #e0f2fe; border: 1.5px solid #7dd3fc; margin-bottom: 12px; font-size: 10pt;">
+          <table style="width: 100%; border-collapse: collapse; background: #e0f2fe; border: 1.5px solid #7dd3fc; margin-bottom: 12px; font-size: 9.5pt;">
             <tr>
-              <td style="padding: 7px 10px; width: 42%;"><strong>Nama :</strong> ________________________</td>
-              <td style="padding: 7px 10px; width: 28%;"><strong>Kelas :</strong> ______________</td>
-              <td style="padding: 7px 10px; width: 30%;"><strong>Tanggal :</strong> ____________</td>
+              <td style="padding: 6px 10px; width: 42%;"><strong>Nama :</strong> ________________________</td>
+              <td style="padding: 6px 10px; width: 28%;"><strong>Kelas :</strong> ______________</td>
+              <td style="padding: 6px 10px; width: 30%;"><strong>Tanggal :</strong> ____________</td>
             </tr>
           </table>
 
           <!-- KOTAK KOSAKATA / MATERI INTI -->
           <div style="border: 2px solid #a855f7; background: #faf5ff; border-radius: 12px; padding: 10px; margin-bottom: 14px;">
-            <div style="display: inline-block; background: #7e22ce; color: #ffffff; font-weight: bold; font-size: 10.5pt; padding: 4px 14px; border-radius: 999px; margin-bottom: 8px;">
-              ⭐ Kosakata / Ringkasan Materi
+            <div style="display: inline-block; background: #7e22ce; color: #ffffff; font-weight: bold; font-size: 10pt; padding: 4px 14px; border-radius: 999px; margin-bottom: 8px;">
+              ⭐ Kosakata / Konsep Inti
             </div>
             ${kosakataHtml}
           </div>
@@ -632,36 +802,33 @@
             <tr>
               <!-- KOLOM KIRI: A. PILIHAN GANDA -->
               <td style="width: 50%; vertical-align: top; border: 2px solid #38bdf8; background: #ffffff; border-radius: 12px; padding: 10px;">
-                <div style="background: #0284c7; color: #ffffff; font-weight: bold; font-size: 10.5pt; padding: 5px 12px; border-radius: 999px; margin-bottom: 6px; display: inline-block;">
+                <div style="background: #0284c7; color: #ffffff; font-weight: bold; font-size: 10pt; padding: 5px 12px; border-radius: 999px; margin-bottom: 6px; display: inline-block;">
                   A. Pilihan Ganda
                 </div>
-                <div style="font-size: 9pt; font-weight: bold; color: #0369a1; margin-bottom: 8px;">Pilihlah jawaban yang benar!</div>
-                <div style="font-size: 9.5pt; line-height: 1.55; color: #1e293b;">
-                  ${nl2br(item.soal_evaluasi)}
+                <div style="font-size: 8.5pt; font-weight: bold; color: #0369a1; margin-bottom: 8px;">Pilihlah jawaban yang paling tepat!</div>
+                <div style="font-size: 9pt; line-height: 1.5; color: #1e293b;">
+                  ${formatQuestionsForMode(item.soal_evaluasi, mode)}
                 </div>
               </td>
 
               <!-- KOLOM KANAN: B, C, D -->
               <td style="width: 50%; vertical-align: top;">
-
-                <!-- B. ISIAN SINGKAT / AKTIVITAS -->
                 <div style="border: 2px solid #4ade80; background: #ffffff; border-radius: 12px; padding: 10px; margin-bottom: 10px;">
-                  <div style="background: #16a34a; color: #ffffff; font-weight: bold; font-size: 10.5pt; padding: 5px 12px; border-radius: 999px; margin-bottom: 6px; display: inline-block;">
+                  <div style="background: #16a34a; color: #ffffff; font-weight: bold; font-size: 10pt; padding: 5px 12px; border-radius: 999px; margin-bottom: 6px; display: inline-block;">
                     B. Isian Singkat / Aktivitas
                   </div>
-                  <div style="font-size: 9pt; font-weight: bold; color: #15803d; margin-bottom: 6px;">Isilah titik-titik atau ikuti langkah berikut!</div>
-                  <div style="font-size: 9.5pt; line-height: 1.55; color: #1e293b;">
+                  <div style="font-size: 8.5pt; font-weight: bold; color: #15803d; margin-bottom: 6px;">Isilah titik-titik atau ikuti langkah berikut!</div>
+                  <div style="font-size: 9pt; line-height: 1.55; color: #1e293b;">
                     ${nl2br(item.aktivitas_lkpd)}
                   </div>
                 </div>
 
-                <!-- C. MENJODOHKAN -->
                 <div style="border: 2px solid #fb923c; background: #fff7ed; border-radius: 12px; padding: 10px; margin-bottom: 10px;">
-                  <div style="background: #ea580c; color: #ffffff; font-weight: bold; font-size: 10.5pt; padding: 5px 12px; border-radius: 999px; margin-bottom: 6px; display: inline-block;">
+                  <div style="background: #ea580c; color: #ffffff; font-weight: bold; font-size: 10pt; padding: 5px 12px; border-radius: 999px; margin-bottom: 6px; display: inline-block;">
                     C. Menjodohkan
                   </div>
-                  <div style="font-size: 9pt; font-weight: bold; color: #c2410c; margin-bottom: 6px;">Pasangkan dengan benar!</div>
-                  <table style="width: 100%; border-collapse: collapse; font-size: 9pt;">
+                  <div style="font-size: 8.5pt; font-weight: bold; color: #c2410c; margin-bottom: 6px;">Pasangkan dengan benar!</div>
+                  <table style="width: 100%; border-collapse: collapse; font-size: 8.5pt;">
                     <tr>
                       <th style="background: #3b82f6; color: #fff; padding: 4px; border: 1px solid #bfdbfe; width: 12%;">No</th>
                       <th style="background: #3b82f6; color: #fff; padding: 4px; border: 1px solid #bfdbfe; width: 44%;">Pertanyaan / Kata</th>
@@ -685,24 +852,22 @@
                   </table>
                 </div>
 
-                <!-- D. URAIAN & REFLEKSI -->
                 <div style="border: 2px solid #c084fc; background: #ffffff; border-radius: 12px; padding: 10px;">
-                  <div style="background: #9333ea; color: #ffffff; font-weight: bold; font-size: 10.5pt; padding: 5px 12px; border-radius: 999px; margin-bottom: 6px; display: inline-block;">
+                  <div style="background: #9333ea; color: #ffffff; font-weight: bold; font-size: 10pt; padding: 5px 12px; border-radius: 999px; margin-bottom: 6px; display: inline-block;">
                     D. Uraian &amp; Refleksi
                   </div>
-                  <div style="font-size: 9.5pt; line-height: 1.5; color: #1e293b;">
+                  <div style="font-size: 9pt; line-height: 1.5; color: #1e293b;">
                     <p style="margin: 0 0 6px;"><strong>CP/TP:</strong> ${nl2br(item.cp_tp)}</p>
                     <p style="margin: 0;"><strong>Refleksi:</strong> ${nl2br(item.refleksi)}</p>
                   </div>
                 </div>
-
               </td>
             </tr>
           </table>
 
           <!-- FOOTER KUTIPAN -->
-          <div style="text-align: center; background: #fef9c3; border: 1.5px solid #fde047; border-radius: 999px; padding: 6px 16px; margin-top: 12px; font-size: 10pt; font-weight: bold; color: #854d0e;">
-            ⭐ اَلْعِلْمُ نُوْرٌ — "Ilmu adalah cahaya" • Guru: ${escapeHtml(item.nama_guru)} ⭐
+          <div style="text-align: center; background: #fef9c3; border: 1.5px solid #fde047; border-radius: 999px; padding: 6px 16px; margin-top: 12px; font-size: 9.5pt; font-weight: bold; color: #854d0e;">
+            ⭐ "Ilmu adalah cahaya" • Guru: ${escapeHtml(item.nama_guru)} • ${escapeHtml(item.alokasi_waktu)} ⭐
           </div>
         </div>
       `;
@@ -711,8 +876,9 @@
     function previewLkpd(id, doScroll = true) {
       const item = lkpdList.find(x => x.id === id);
       if (!item) return;
-      document.getElementById("previewContent").innerHTML = buildLkpdHtml(item);
-      document.getElementById("btnDownloadDocx").onclick = () => downloadDocx(item);
+      currentPreviewId = id;
+      document.getElementById("previewContent").innerHTML = buildLkpdHtml(item, currentPreviewMode);
+      document.getElementById("btnDownloadDocx").onclick = () => downloadDocx(item, currentPreviewMode);
       document.getElementById("btnSharePreview").onclick = () => shareLkpd(item);
       const sec = document.getElementById("previewSection");
       sec.classList.remove("hidden");
@@ -721,16 +887,16 @@
 
     function downloadDocxById(id) {
       const item = lkpdList.find(x => x.id === id);
-      if (item) downloadDocx(item);
+      if (item) downloadDocx(item, currentPreviewMode);
     }
 
-    function downloadDocx(item) {
+    function downloadDocx(item, mode = "student") {
       const content = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office"
               xmlns:w="urn:schemas-microsoft-com:office:word"
               xmlns="http://www.w3.org/TR/REC-html40">
         <head><meta charset="utf-8"><title>${escapeHtml(item.judul_lkpd)}</title></head>
-        <body>${buildLkpdHtml(item)}</body>
+        <body>${buildLkpdHtml(item, mode)}</body>
         </html>
       `;
       const blob = new Blob(["\ufeff", content], {
@@ -739,25 +905,18 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      const safeName = item.judul_lkpd.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 50);
-      a.download = `${safeName}.docx`;
+      const prefix = mode === "teacher" ? "LKPD_GURU_" : "LKPD_SISWA_";
+      const safeName = item.judul_lkpd.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 45);
+      a.download = `${prefix}${safeName}.docx`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(`File ${safeName}.docx berhasil diunduh!`);
+      showToast(`File ${prefix}${safeName}.docx berhasil diunduh!`);
     }
 
     function shareLkpd(item) {
-      const text = `📄 *${item.judul_lkpd}*\nMapel: ${item.mata_pelajaran} (${item.fase_kelas})\nSekolah: ${item.satuan_pendidikan}\nGuru: ${item.nama_guru}\n\n*CP/TP:* ${item.cp_tp}\n\n*Aktivitas:*\n${item.aktivitas_lkpd}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast("Ringkasan LKPD disalin ke clipboard!")).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
-    }
-
-    function fallbackCopy(text) {
+      const text = `📄 *${item.judul_lkpd}*\nKurikulum: ${item.kurikulum || ""}\nMapel: ${item.mata_pelajaran} (${item.fase_kelas})\nSekolah: ${item.satuan_pendidikan}\nGuru: ${item.nama_guru}`;
       const ta = document.createElement("textarea");
       ta.value = text;
       document.body.appendChild(ta);
@@ -768,16 +927,16 @@
     }
 
     function exportCSV() {
-      const headers = ["ID", "Tanggal", "Judul LKPD", "Satuan Pendidikan", "Mata Pelajaran", "Fase/Kelas", "Semester", "Alokasi Waktu", "Nama Guru", "Sumber Dokumen"];
+      const headers = ["ID", "Tanggal", "Judul LKPD", "Kurikulum", "Satuan Pendidikan", "Mata Pelajaran", "Fase/Kelas", "Semester", "Alokasi Waktu", "Nama Guru", "Sumber Dokumen"];
       const rows = lkpdList.map(i => [
-        i.id, i.tanggal, i.judul_lkpd, i.satuan_pendidikan, i.mata_pelajaran, i.fase_kelas, i.semester, i.alokasi_waktu, i.nama_guru, i.sumber_dokumen
+        i.id, i.tanggal, i.judul_lkpd, i.kurikulum || "", i.satuan_pendidikan, i.mata_pelajaran, i.fase_kelas, i.semester, i.alokasi_waktu, i.nama_guru, i.sumber_dokumen
       ].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
       const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "Rekap_LKPD_Kurikulum_Merdeka.csv";
+      a.download = "Rekap_LKPD_Multi_Kurikulum.csv";
       a.click();
       URL.revokeObjectURL(url);
       showToast("Rekap CSV berhasil diunduh!");
