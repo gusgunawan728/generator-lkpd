@@ -618,12 +618,32 @@
           Hubungkan Google Sheets terlebih dahulu agar aplikasi bisa menyimpan &amp; memanggil kunci API AI secara aman di <strong>Script Properties</strong>. Sementara itu, unggah dokumen tetap berfungsi memakai <strong>ekstraksi lokal otomatis</strong>.
         </div>
 
-        <div id="aiPinBox" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
-          <div class="flex-1">
-            <label for="aiAdminPin" class="block text-xs font-bold text-slate-700">PIN Admin (untuk menyimpan/menguji kunci)</label>
-            <p class="text-[11px] text-slate-500">Lihat Log eksekusi saat pertama kali menjalankan <code>setupAppEnvironment()</code> di Apps Script.</p>
+        <div id="aiPinBox" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex-1">
+              <label for="aiAdminPin" class="block text-xs font-bold text-slate-700">PIN Admin (untuk menyimpan/menguji kunci)</label>
+              <p class="text-[11px] text-slate-500">Lihat Log eksekusi saat pertama kali menjalankan <code>setupAppEnvironment()</code> di Apps Script.</p>
+            </div>
+            <input id="aiAdminPin" type="password" inputmode="numeric" maxlength="10" placeholder="6 digit PIN" class="sm:w-36 px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
           </div>
-          <input id="aiAdminPin" type="password" inputmode="numeric" maxlength="10" placeholder="6 digit PIN" class="sm:w-36 px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+
+          <details class="border-t border-slate-200 pt-2.5">
+            <summary class="cursor-pointer text-xs font-bold text-indigo-700 hover:underline select-none">🔄 Ubah PIN Admin</summary>
+            <div class="mt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+              <div>
+                <label for="aiNewPin" class="block text-[11px] font-semibold text-slate-600 mb-1">PIN Baru (4–10 angka)</label>
+                <input id="aiNewPin" type="password" inputmode="numeric" maxlength="10" placeholder="PIN baru" autocomplete="new-password" class="w-full px-2.5 py-1.5 text-xs font-mono border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="aiNewPinConfirm" class="block text-[11px] font-semibold text-slate-600 mb-1">Ulangi PIN Baru</label>
+                <input id="aiNewPinConfirm" type="password" inputmode="numeric" maxlength="10" placeholder="Ulangi PIN" autocomplete="new-password" class="w-full px-2.5 py-1.5 text-xs font-mono border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              </div>
+              <button id="btnChangePin" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">
+                Simpan PIN Baru
+              </button>
+            </div>
+            <p id="changePinMsg" class="hidden mt-2 text-[11px] rounded-lg px-2.5 py-1.5"></p>
+          </details>
         </div>
 
         <div id="aiProviderCards" class="space-y-3"></div>
@@ -1234,6 +1254,41 @@
             </div>
           `;
         }).join("");
+      }
+
+      async function handleChangeAdminPin() {
+        const oldPin = $("aiAdminPin").value.trim() || getAdminPinSession();
+        const newPin = $("aiNewPin").value.trim();
+        const confirmPin = $("aiNewPinConfirm").value.trim();
+        const msg = $("changePinMsg");
+        const showMsg = (t, ok) => {
+          msg.textContent = t;
+          msg.className = `mt-2 text-[11px] rounded-lg px-2.5 py-1.5 ${ok ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-rose-50 text-rose-800 border border-rose-200"}`;
+          msg.classList.remove("hidden");
+        };
+
+        if (!oldPin) return showMsg("Masukkan PIN Admin lama di kolom atas terlebih dahulu.", false);
+        if (!/^\d{4,10}$/.test(newPin)) return showMsg("PIN baru harus berupa 4–10 digit angka tanpa spasi.", false);
+        if (newPin !== confirmPin) return showMsg("Konfirmasi PIN baru tidak sama.", false);
+
+        const btn = $("btnChangePin");
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+        try {
+          const res = await gasPost("changeAdminPin", { newPin }, { pin: oldPin });
+          if (!res.success) return showMsg(res.message || "Gagal mengubah PIN.", false);
+          sessionStorage.setItem(ADMIN_PIN_SESSION_KEY, newPin);
+          $("aiAdminPin").value = newPin;
+          $("aiNewPin").value = "";
+          $("aiNewPinConfirm").value = "";
+          showMsg("✅ " + (res.message || "PIN Admin berhasil diubah!"), true);
+          showToast("PIN Admin berhasil diperbarui!", "success");
+        } catch (err) {
+          showMsg("Gagal terhubung ke server: " + err.message, false);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Simpan PIN Baru";
+        }
       }
 
       async function handleAiAction(action, id) {
@@ -3711,6 +3766,7 @@
         $("btnDisconnectSheets").addEventListener("click", disconnectSheets);
 
         $("btnOpenAi").addEventListener("click", openAiModal);
+        $("btnChangePin").addEventListener("click", handleChangeAdminPin);
         $("btnCloseAi").addEventListener("click", () => $("aiModal").classList.add("hidden"));
         $("aiProviderCards").addEventListener("click", (e) => {
           const btn = e.target.closest("[data-ai-action]");
