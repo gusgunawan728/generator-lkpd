@@ -2923,8 +2923,9 @@
                     }).join("")}
                   </div>
                   ${isGuru ? `
-                    <div class="ml-8 mt-1 rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] text-emerald-900 rtl-auto">
-                      <strong>Kunci: ${escapeHtml(kunci)}</strong>${q.pembahasan ? ` — ${escapeHtml(q.pembahasan)}` : ""}
+                    <div class="ml-8 mt-1 rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] text-emerald-900 rtl-auto space-y-0.5">
+                      ${q.indikator ? `<div class="text-[10px] font-semibold text-indigo-800">Indikator: ${escapeHtml(q.indikator)}</div>` : ""}
+                      <div><strong>Kunci: ${escapeHtml(kunci)}</strong>${q.pembahasan ? ` — ${escapeHtml(q.pembahasan)}` : ""}</div>
                     </div>
                   ` : ""}
                 </div>
@@ -2990,7 +2991,7 @@
                           return `<div class="text-xs px-2 py-0.5 rounded rtl-auto ${isCorrect ? "bg-emerald-100 text-emerald-900 font-bold border border-emerald-300" : "text-slate-700"}">${isCorrect ? "☑" : "☐"} ${letter.toLowerCase()}. ${escapeHtml(opt)}</div>`;
                         }).join("")}
                       </div>
-                      ${isGuru ? `<div class="ml-4 text-[11px] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded px-2 py-0.5"><strong>Kunci: ${escapeHtml([...kunciSet].join(", "))}</strong>${q.pembahasan ? ` — ${escapeHtml(q.pembahasan)}` : ""}</div>` : ""}
+                      ${isGuru ? `<div class="ml-4 text-[11px] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded px-2 py-0.5 space-y-0.5">${q.indikator ? `<div class="text-[10px] font-semibold text-indigo-800">Indikator: ${escapeHtml(q.indikator)}</div>` : ""}<div><strong>Kunci: ${escapeHtml([...kunciSet].join(", "))}</strong>${q.pembahasan ? ` — ${escapeHtml(q.pembahasan)}` : ""}</div></div>` : ""}
                     </div>
                   `;
                 }).join("")}
@@ -3021,6 +3022,7 @@
                         <td class="border border-slate-300 px-1.5 py-1 text-center font-bold">${idx + 1}</td>
                         <td class="border border-slate-300 px-2 py-1 rtl-auto">
                           ${escapeHtml(b.pernyataan)}
+                          ${isGuru && b.indikator ? `<div class="text-[10px] font-semibold text-indigo-800 mt-0.5">Indikator: ${escapeHtml(b.indikator)}</div>` : ""}
                           ${isGuru && b.pembahasan ? `<div class="text-[10px] text-emerald-800 italic mt-0.5">${escapeHtml(b.pembahasan)}</div>` : ""}
                         </td>
                         <td class="border border-slate-300 px-1 py-1 text-center font-bold ${isGuru && isBenar ? "bg-emerald-100 text-emerald-800" : ""}">${isGuru && isBenar ? "✓" : "☐"}</td>
