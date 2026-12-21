@@ -37,6 +37,10 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="btnApiKey" onclick="openApiKeyModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition" title="Masukkan Gemini API Key untuk fitur AI otomatis">
+          <span>🔑</span>
+          <span class="hidden sm:inline" id="apiKeyStatusText">API Key AI</span>
+        </button>
         <button id="btnConnectSheets" onclick="openSheetsModal()" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
           <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
           <span id="statusText" class="hidden sm:inline">Hubungkan Sheets</span>
@@ -297,15 +301,40 @@
     </div>
   </div>
 
+  <!-- Modal Pengaturan Gemini API Key -->
+  <div id="apiKeyModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">🔑 Pengaturan Gemini API Key</h3>
+        <button onclick="closeApiKeyModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Karena aplikasi dijalankan di GitHub Pages/browser, masukkan <strong>Gemini API Key</strong> gratis Anda (dari Google AI Studio) agar fitur <strong>Upload Dokumen → AI Otomatis</strong> berjalan tanpa error 403. Key disimpan aman hanya di browser Anda.
+      </p>
+      <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..."
+        class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+      <div class="flex items-center justify-between pt-2">
+        <button onclick="clearGeminiApiKey()" class="text-xs text-rose-600 hover:underline font-medium">Hapus Key</button>
+        <div class="flex gap-2">
+          <button onclick="closeApiKeyModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-white hover:bg-amber-600">Simpan Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = "lkpd_plus_multi_v2";
     const GAS_URL_KEY = "lkpd_plus_gas_url";
-    const apiKey = ""; // Disediakan otomatis oleh runtime Canvas
+    const GEMINI_KEY_STORAGE = "lkpd_plus_gemini_api_key";
+    const apiKey = ""; // Disediakan otomatis oleh runtime Canvas jika dibuka di Canvas
 
+    // Konfigurasi worker pdf.js
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
+    // Data awal contoh realistis (agar web tidak blank saat pertama dibuka)
     const INITIAL_DATA = [
       {
         id: "LKPD-1001",
@@ -319,11 +348,11 @@
         nama_guru: "Agus Gunawan, M.Pd.",
         sumber_dokumen: "Modul_Ajar_Bahasa_Arab_Bab1.docx",
         kurikulum: "Kurikulum Berbasis Cinta (KBC) - Kemenag/Madrasah",
-        cp_tp: "Peserta didik mampu memahami kosakata peralatan sekolah dengan penuh cinta ilmu (mahabbah), rasa syukur, dan merawat perlengkapan belajar sebagai amanah.",
+        cp_tp: "Peserta didik mampu memahami informasi tersurat tentang peralatan sekolah (Adawatul Madrasah) serta mensyukuri nikmat ilmu dengan saling menyayangi sesama.",
         materi_ringkas: "قَلَمٌ = Pena; رَصَاصٌ = Pensil; دَفْتَرٌ = Buku tulis; كِتَابٌ = Buku; مِمْحَاةٌ = Penghapus; مِسْطَرَةٌ = Penggaris; حَقِيْبَةٌ = Tas; مِبْرَاةٌ = Rautan; مِقَصٌّ = Gunting; سَبُّوْرَةٌ = Papan tulis",
         aktivitas_lkpd: "1. Pena dalam bahasa Arab adalah ________________\n2. Buku dalam bahasa Arab adalah ________________\n3. Tas dalam bahasa Arab adalah _________________\n4. Pensil dalam bahasa Arab adalah ______________\n5. Penghapus dalam bahasa Arab adalah ___________",
-        soal_evaluasi: "1. Arti قَلَمٌ adalah ...\n   a. Penghapus  b. Pena  c. Tas\n[Kunci: b | Pembahasan: Qalamun artinya pena.]\n2. Arti كِتَابٌ adalah ...\n   a. Buku  b. Pensil  c. Penggaris\n[Kunci: a | Pembahasan: Kitabun artinya buku.]\n3. دَفْتَرٌ berarti ...\n   a. Buku tulis  b. Tas  c. Gunting\n[Kunci: a | Pembahasan: Daftarun artinya buku tulis.]\n4. Arti مِمْحَاةٌ adalah ...\n   a. Penggaris  b. Penghapus  c. Pena\n[Kunci: b | Pembahasan: Mimhatun artinya penghapus.]\n5. مِسْطَرَةٌ berarti ...\n   a. Penggaris  b. Tas  c. Buku\n[Kunci: a | Pembahasan: Mistharatun artinya penggaris.]",
-        refleksi: "Bagaimana cara kita menunjukkan rasa cinta ilmu melalui merawat peralatan sekolah dengan baik?"
+        soal_evaluasi: "1. Arti قَلَمٌ adalah ...\n   a. Penghapus  b. Pena  c. Tas\n[Kunci: b | Pembahasan: Qalamun artinya pena.]\n2. Arti كِتَابٌ adalah ...\n   a. Buku  b. Pensil  c. Penggaris\n[Kunci: a | Pembahasan: Kitabun artinya buku.]\n3. دَفْتَرٌ berarti ...\n   a. Buku tulis  b. Tas  c. Gunting\n[Kunci: a | Pembahasan: Daftarun artinya buku tulis.]",
+        refleksi: "Bagian mana yang paling mudah dipahami dari materi peralatan sekolah ini?"
       }
     ];
 
@@ -344,8 +373,54 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(lkpdList));
       }
       updateConnectionUI();
+      updateApiKeyUI();
       renderList();
       if (lkpdList.length > 0) previewLkpd(lkpdList[0].id, false);
+    }
+
+    function getActiveApiKey() {
+      return (localStorage.getItem(GEMINI_KEY_STORAGE) || apiKey || "").trim();
+    }
+
+    function updateApiKeyUI() {
+      const hasKey = Boolean(getActiveApiKey());
+      const btn = document.getElementById("btnApiKey");
+      const text = document.getElementById("apiKeyStatusText");
+      if (hasKey) {
+        btn.className = "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition";
+        if (text) text.textContent = "AI Siap";
+      } else {
+        btn.className = "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition";
+        if (text) text.textContent = "Set API Key";
+      }
+    }
+
+    function openApiKeyModal() {
+      document.getElementById("geminiApiKeyInput").value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+      document.getElementById("apiKeyModal").classList.remove("hidden");
+    }
+
+    function closeApiKeyModal() {
+      document.getElementById("apiKeyModal").classList.add("hidden");
+    }
+
+    function saveGeminiApiKey() {
+      const key = document.getElementById("geminiApiKeyInput").value.trim();
+      if (!key) {
+        showToast("API Key tidak boleh kosong.", true);
+        return;
+      }
+      localStorage.setItem(GEMINI_KEY_STORAGE, key);
+      updateApiKeyUI();
+      closeApiKeyModal();
+      showToast("Gemini API Key berhasil disimpan!");
+    }
+
+    function clearGeminiApiKey() {
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      updateApiKeyUI();
+      closeApiKeyModal();
+      showToast("Gemini API Key dihapus.");
     }
 
     function escapeHtml(str) {
@@ -520,14 +595,26 @@
         showToast("LKPD otomatis berhasil dibuat dari dokumen!");
       } catch (err) {
         console.error(err);
-        statusEl.innerHTML = `⚠️ ${escapeHtml(err.message || "Gagal memproses dokumen.")} Membuka form manual...`;
-        showToast("Gagal memproses AI, silakan lengkapi di form manual.", true);
+        statusEl.innerHTML = `⚠️ ${escapeHtml(err.message || "Gagal memproses dokumen.")} Silakan isi API Key atau lengkapi di form manual.`;
+        showToast(err.message || "Gagal memproses AI.", true);
+        openFormModal({
+          judul_lkpd: file.name.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " "),
+          mata_pelajaran: document.getElementById("aiSubjectHint").value.trim(),
+          kurikulum: document.getElementById("aiCurriculum").value,
+          sumber_dokumen: file.name
+        });
       } finally {
         event.target.value = "";
       }
     }
 
     async function generateLkpdFromText(fileName, extractedText) {
+      const activeKey = getActiveApiKey();
+      if (!activeKey) {
+        openApiKeyModal();
+        throw new Error("Gemini API Key belum diatur (klik tombol 'Set API Key' di kanan atas).");
+      }
+
       const subjectHint = document.getElementById("aiSubjectHint").value.trim();
       const pgCount = parseInt(document.getElementById("aiPgCount").value, 10) || 10;
       const curriculum = document.getElementById("aiCurriculum").value;
@@ -564,7 +651,7 @@ Isi Dokumen:
 ${truncated}
       `.trim();
 
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeKey}`;
       const payload = {
         contents: [{ parts: [{ text: prompt }] }],
         tools: [{ google_search: {} }],
