@@ -100,54 +100,157 @@
   <!-- Main Content -->
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
 
-    <!-- Panel Upload Dokumen & Pengaturan Cepat -->
-    <section class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 rounded-2xl p-5 sm:p-6 text-white shadow-md no-print">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-        <div class="lg:col-span-7 space-y-2">
-          <div class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-wide">
-            <span>OTOMATIS DARI MODUL / RPP / EBOOK</span>
+    <!-- Panel Generator Utama (2 Mode: 3 Isian Cepat & Upload Dokumen) -->
+    <section class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 rounded-2xl p-5 sm:p-6 text-white shadow-md no-print space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-wide">
+            <span>OTOMATIS UNTUK SEMUA MATA PELAJARAN</span>
           </div>
           <h2 class="text-xl sm:text-2xl font-extrabold leading-snug">
-            Unggah Materi, Langsung Jadi LKPD Berwarna Siap Edit (.docx)
+            Buat LKPD Berwarna Siap Cetak &amp; Edit (.docx) dalam Hitungan Detik
           </h2>
-          <p class="text-xs sm:text-sm text-emerald-50/95 leading-relaxed">
-            Mendukung <strong>.pdf, .docx, .txt, dan .md</strong>. Jika kunci AI aktif di backend Google Apps Script, soal disusun otomatis oleh AI dengan failover multi-penyedia. Tanpa API Key pun tetap berjalan dengan <strong>ekstraksi lokal otomatis</strong>.
+          <p class="text-xs sm:text-sm text-emerald-50/95">
+            Cukup isi <strong>Mata Pelajaran, Kelas, dan Materi</strong> — atau unggah Modul / RPP / Ebook. Hasil langsung siap diunduh sebagai <strong>.docx asli</strong> (Versi Siswa &amp; Guru).
           </p>
         </div>
 
-        <div class="lg:col-span-5 bg-white/10 backdrop-blur rounded-xl p-4 border border-white/20 space-y-3">
-          <div>
-            <label for="quickCurriculum" class="block text-xs font-bold text-emerald-50 mb-1">Pilih Kurikulum</label>
-            <select id="quickCurriculum" class="w-full px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white text-slate-800 border-0 focus:ring-2 focus:ring-amber-300">
-              <option value="KBC">Kurikulum Berbasis Cinta (KBC — Kemenag / Madrasah)</option>
-              <option value="DEEP_LEARNING">Deep Learning (Pembelajaran Mendalam — Madrasah)</option>
-              <option value="NASIONAL">Kurikulum Nasional (Kemendikdasmen / Kemendikbud)</option>
-            </select>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="quickMapel" class="block text-[11px] font-semibold text-emerald-50 mb-1">Mapel (opsional)</label>
-              <input id="quickMapel" type="text" placeholder="Deteksi otomatis" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-white text-slate-800 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300" />
-            </div>
-            <div>
-              <label for="quickPgCount" class="block text-[11px] font-semibold text-emerald-50 mb-1">Jumlah Soal PG</label>
-              <select id="quickPgCount" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-white text-slate-800 border-0 focus:ring-2 focus:ring-amber-300">
-                <option value="3">3 Soal</option>
-                <option value="5" selected>5 Soal</option>
-                <option value="7">7 Soal</option>
-                <option value="10">10 Soal</option>
-              </select>
-            </div>
-          </div>
-          <label class="cursor-pointer w-full inline-flex items-center justify-center gap-2 bg-amber-300 hover:bg-amber-200 text-slate-900 font-extrabold text-sm px-4 py-2.5 rounded-xl shadow transition">
-            <span>📄</span>
-            <span>Upload Dokumen &amp; Buat Otomatis</span>
-            <input id="quickUploadInput" type="file" accept=".txt,.md,.docx,.pdf" class="hidden" />
-          </label>
+        <!-- Tab Switcher Mode Generator -->
+        <div class="inline-flex rounded-xl bg-black/20 p-1 border border-white/15 self-start lg:self-center shrink-0">
+          <button id="tabBtnTopic" type="button" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition bg-white text-emerald-800 shadow-sm">
+            ✨ Isi 3 Kolom
+          </button>
+          <button id="tabBtnUpload" type="button" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-emerald-50 hover:bg-white/10">
+            📄 Upload Dokumen
+          </button>
         </div>
       </div>
 
-      <div id="uploadStatus" class="hidden mt-4 rounded-xl bg-black/20 border border-white/20 px-4 py-2.5 text-xs sm:text-sm font-medium text-white"></div>
+      <!-- Bar Pilihan Bersama (Kurikulum & Jumlah PG) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-white/10 backdrop-blur rounded-xl p-3 border border-white/20">
+        <div class="sm:col-span-2">
+          <label for="quickCurriculum" class="block text-[11px] font-bold text-emerald-50 mb-1">Kurikulum</label>
+          <select id="quickCurriculum" class="w-full px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-800 border-0 focus:ring-2 focus:ring-amber-300">
+            <option value="KBC">Kurikulum Berbasis Cinta (KBC — Kemenag / Madrasah)</option>
+            <option value="DEEP_LEARNING">Deep Learning (Pembelajaran Mendalam — Madrasah)</option>
+            <option value="NASIONAL">Kurikulum Nasional (Kemendikdasmen / Kemendikbud)</option>
+          </select>
+        </div>
+        <div>
+          <label for="quickPgCount" class="block text-[11px] font-bold text-emerald-50 mb-1">Jumlah Soal Pilihan Ganda</label>
+          <select id="quickPgCount" class="w-full px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-800 border-0 focus:ring-2 focus:ring-amber-300">
+            <option value="3">3 Soal PG</option>
+            <option value="5" selected>5 Soal PG</option>
+            <option value="7">7 Soal PG</option>
+            <option value="10">10 Soal PG</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tab 1: Form Cepat 3 Isian (Mata Pelajaran, Kelas, Materi) -->
+      <form id="topicForm" class="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/20 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-4">
+            <label for="topicMapel" class="block text-xs font-bold text-white mb-1">1. Mata Pelajaran *</label>
+            <input id="topicMapel" list="mapelList" required type="text" placeholder="Ketik / pilih mapel..." class="w-full px-3 py-2.5 text-sm font-medium rounded-lg bg-white text-slate-900 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300" />
+            <datalist id="mapelList">
+              <option value="Pendidikan Agama Islam (PAI)"></option>
+              <option value="Akidah Akhlak"></option>
+              <option value="Fiqih"></option>
+              <option value="Al-Qur'an Hadits"></option>
+              <option value="Sejarah Kebudayaan Islam (SKI)"></option>
+              <option value="Bahasa Arab"></option>
+              <option value="Pendidikan Pancasila / PPKn"></option>
+              <option value="Bahasa Indonesia"></option>
+              <option value="Matematika"></option>
+              <option value="IPAS (Ilmu Pengetahuan Alam & Sosial)"></option>
+              <option value="IPA (Ilmu Pengetahuan Alam)"></option>
+              <option value="Biologi"></option>
+              <option value="Fisika"></option>
+              <option value="Kimia"></option>
+              <option value="IPS (Ilmu Pengetahuan Sosial)"></option>
+              <option value="Sejarah"></option>
+              <option value="Geografi"></option>
+              <option value="Ekonomi"></option>
+              <option value="Sosiologi"></option>
+              <option value="Antropologi"></option>
+              <option value="Bahasa Inggris"></option>
+              <option value="Bahasa Daerah"></option>
+              <option value="Informatika / TIK"></option>
+              <option value="Koding & Kecerdasan Artifisial"></option>
+              <option value="PJOK (Pendidikan Jasmani)"></option>
+              <option value="Seni Budaya"></option>
+              <option value="Seni Musik"></option>
+              <option value="Seni Rupa"></option>
+              <option value="Prakarya & Kewirausahaan"></option>
+              <option value="Bimbingan Konseling (BK)"></option>
+              <option value="Pendidikan Agama Kristen"></option>
+              <option value="Pendidikan Agama Katolik"></option>
+              <option value="Pendidikan Agama Hindu"></option>
+              <option value="Pendidikan Agama Buddha"></option>
+              <option value="Pendidikan Agama Khonghucu"></option>
+            </datalist>
+          </div>
+          <div class="md:col-span-3">
+            <label for="topicKelas" class="block text-xs font-bold text-white mb-1">2. Kelas / Fase *</label>
+            <select id="topicKelas" required class="w-full px-3 py-2.5 text-sm font-medium rounded-lg bg-white text-slate-900 border-0 focus:ring-2 focus:ring-amber-300">
+              <optgroup label="SD / MI">
+                <option value="Fase A / Kelas I">Kelas I (Fase A)</option>
+                <option value="Fase A / Kelas II">Kelas II (Fase A)</option>
+                <option value="Fase B / Kelas III">Kelas III (Fase B)</option>
+                <option value="Fase B / Kelas IV">Kelas IV (Fase B)</option>
+                <option value="Fase C / Kelas V">Kelas V (Fase C)</option>
+                <option value="Fase C / Kelas VI">Kelas VI (Fase C)</option>
+              </optgroup>
+              <optgroup label="SMP / MTs">
+                <option value="Fase D / Kelas VII" selected>Kelas VII (Fase D)</option>
+                <option value="Fase D / Kelas VIII">Kelas VIII (Fase D)</option>
+                <option value="Fase D / Kelas IX">Kelas IX (Fase D)</option>
+              </optgroup>
+              <optgroup label="SMA / MA / SMK">
+                <option value="Fase E / Kelas X">Kelas X (Fase E)</option>
+                <option value="Fase F / Kelas XI">Kelas XI (Fase F)</option>
+                <option value="Fase F / Kelas XII">Kelas XII (Fase F)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="md:col-span-5">
+            <label for="topicMateri" class="block text-xs font-bold text-white mb-1">3. Materi / Topik Pembelajaran *</label>
+            <input id="topicMateri" required type="text" placeholder="Contoh: Rantai Makanan, Persamaan Linear, Teks Deskripsi..." class="w-full px-3 py-2.5 text-sm font-medium rounded-lg bg-white text-slate-900 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300 rtl-auto" />
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="text-emerald-100 font-semibold">Coba cepat:</span>
+            <button type="button" data-sample="IPA (Ilmu Pengetahuan Alam)|Fase D / Kelas VII|Rantai Makanan" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold transition">IPA • Rantai Makanan</button>
+            <button type="button" data-sample="Matematika|Fase D / Kelas VIII|Teorema Pythagoras" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold transition">MTK • Pythagoras</button>
+            <button type="button" data-sample="Bahasa Arab|Fase D / Kelas VII|At-Ta'aruf (Perkenalan)" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold transition">B. Arab • At-Ta'aruf</button>
+            <button type="button" data-sample="Fiqih|Fase D / Kelas VII|Thaharah dan Wudhu" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold transition">Fiqih • Wudhu</button>
+            <button type="button" data-sample="Bahasa Inggris|Fase D / Kelas VIII|Simple Present Tense" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold transition">B. Inggris • Present Tense</button>
+          </div>
+          <button id="btnGenerateTopic" type="submit" class="shrink-0 inline-flex items-center justify-center gap-2 bg-amber-300 hover:bg-amber-200 text-slate-900 font-extrabold text-sm px-5 py-2.5 rounded-xl shadow transition">
+            <span>⚡</span>
+            <span id="btnGenerateTopicText">Buat LKPD Otomatis</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Tab 2: Upload Dokumen (.pdf, .docx, .txt, .md) -->
+      <div id="uploadPanel" class="hidden bg-white/10 backdrop-blur rounded-xl p-4 border border-white/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1 flex-1">
+          <label for="quickMapel" class="block text-xs font-bold text-white">Mata Pelajaran (opsional — deteksi otomatis dari dokumen)</label>
+          <input id="quickMapel" list="mapelList" type="text" placeholder="Kosongkan untuk deteksi otomatis" class="w-full sm:max-w-xs px-3 py-2 text-xs sm:text-sm rounded-lg bg-white text-slate-800 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300" />
+          <p class="text-[11px] text-emerald-50/90">Format didukung: <strong>.pdf, .docx, .txt, .md</strong>.</p>
+        </div>
+        <label class="cursor-pointer shrink-0 inline-flex items-center justify-center gap-2 bg-amber-300 hover:bg-amber-200 text-slate-900 font-extrabold text-sm px-5 py-3 rounded-xl shadow transition">
+          <span>📄</span>
+          <span>Pilih File &amp; Buat LKPD</span>
+          <input id="quickUploadInput" type="file" accept=".txt,.md,.docx,.pdf" class="hidden" />
+        </label>
+      </div>
+
+      <div id="uploadStatus" class="hidden rounded-xl bg-black/25 border border-white/20 px-4 py-2.5 text-xs sm:text-sm font-medium text-white"></div>
     </section>
 
     <!-- Daftar LKPD Tersimpan -->
@@ -204,6 +307,7 @@
             <span>⬇️</span>
             <span id="downloadDocxLabel">Download .docx (Siswa)</span>
           </button>
+          <button id="btnEditPreview" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition">✏️ Edit</button>
           <button id="btnPrintPreview" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">🖨️ Cetak</button>
           <button id="btnSharePreview" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">🔗 Salin Ringkasan</button>
           <button id="btnClosePreview" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100 transition">Tutup</button>
@@ -216,7 +320,7 @@
   </main>
 
   <footer class="no-print border-t border-slate-200 bg-white py-4 px-4 text-center text-xs text-slate-500">
-    Generator LKPD Plus v2.0 • Penyimpanan rahasia aman di Script Properties • Ekspor .docx OpenXML Asli
+    Generator LKPD Plus v2.1 • Penyimpanan rahasia aman di Script Properties • Ekspor .docx OpenXML Asli
   </footer>
 
   <!-- Modal Form Tambah / Edit LKPD -->
@@ -1066,6 +1170,425 @@
           refleksi: "Bagian mana yang paling mudah kamu pahami hari ini? Adakah hal yang ingin kamu diskusikan lebih lanjut bersama guru?",
           catatan_footer: curInfo.footerDefault
         });
+      }
+
+      // ======================================================================
+      // GENERATOR CEPAT 3 ISIAN (MATA PELAJARAN, KELAS, MATERI)
+      // ======================================================================
+      function detectSubjectDomain(mapel) {
+        const m = String(mapel || "").toLowerCase();
+        if (/(arab|mufrodat)/.test(m)) return "arab";
+        if (/(pai|agama islam|akidah|akhlak|fiqih|quran|qur'an|hadits|ski|islam)/.test(m)) return "agama";
+        if (/(matematika|kalkulus|statistika|aljabar)/.test(m)) return "matematika";
+        if (/(ipa|ipas|biologi|fisika|kimia|sains)/.test(m)) return "sains";
+        if (/(bahasa inggris|english)/.test(m)) return "inggris";
+        if (/(bahasa indonesia|bahasa daerah|sunda|jawa|sastra)/.test(m)) return "bahasa";
+        if (/(informatika|tik|koding|komputer|ai|kecerdasan)/.test(m)) return "informatika";
+        if (/(pjok|jasmani|olahraga|penjas)/.test(m)) return "pjok";
+        if (/(seni|musik|rupa|prakarya|tari)/.test(m)) return "seni";
+        if (/(ips|sejarah|geografi|ekonomi|sosiologi|antropologi|pancasila|ppkn)/.test(m)) return "ips";
+        return "umum";
+      }
+
+      function buildLocalLkpdFromTopic(mapel, kelas, materi, curriculum, pgCount) {
+        const domain = detectSubjectDomain(mapel);
+        const curInfo = CURRICULUM_LABELS[curriculum] || CURRICULUM_LABELS.KBC;
+        const cpTail =
+          curriculum === "KBC"
+            ? "serta mengintegrasikan nilai-nilai cinta ilmu, sesama, lingkungan, dan akhlak mulia (Panca Cinta)."
+            : curriculum === "DEEP_LEARNING"
+            ? "melalui pembelajaran mendalam yang berkesadaran (mindful), bermakna (meaningful), dan menggembirakan (joyful)."
+            : "sesuai Capaian Pembelajaran Kurikulum Nasional terbaru.";
+
+        const domainProfiles = {
+          arab: {
+            emoji: "🕌",
+            vocab: [
+              { istilah: `الْمَوْضُوْعُ (${materi})`, arti: `Topik utama materi ${materi}` },
+              { istilah: "مُفْرَدَاتٌ", arti: "Kosakata inti yang dipelajari" },
+              { istilah: "الْحِوَارُ", arti: "Percakapan / dialog sehari-hari" },
+              { istilah: "الْقِرَاءَةُ", arti: "Membaca & memahami teks" },
+              { istilah: "التَّطْبِيْقُ", arti: "Penerapan dalam kalimat sederhana" }
+            ],
+            matchPairs: [
+              { kiri: "مُفْرَدَاتٌ (Mufrodat)", kanan: "Kosakata penting" },
+              { kiri: "الْحِوَارُ (Al-Hiwar)", kanan: "Teks percakapan" },
+              { kiri: "الْقِرَاءَةُ (Al-Qira'ah)", kanan: "Keterampilan membaca" },
+              { kiri: `Topik: ${materi}`, kanan: "Pokok bahasan utama" }
+            ],
+            verbs: ["kosakata (mufrodat)", "makna kalimat", "percakapan (hiwar)", "penulisan huruf & harakat"]
+          },
+          agama: {
+            emoji: "🌙",
+            vocab: [
+              { istilah: "Pengertian", arti: `Definisi pokok mengenai ${materi}` },
+              { istilah: "Dalil / Landasan", arti: "Dasar Al-Qur'an, Hadits, atau aturan terkait" },
+              { istilah: "Syarat & Rukun", arti: "Ketentuan penting dalam pelaksanaan" },
+              { istilah: "Hikmah", arti: "Manfaat & pelajaran bagi kehidupan" },
+              { istilah: "Pengamalan", arti: "Penerapan nyata sehari-hari dengan cinta kasih" }
+            ],
+            matchPairs: [
+              { kiri: "Dalil", kanan: "Landasan hukum/ajaran" },
+              { kiri: "Hikmah", kanan: "Manfaat & kebaikan yang dirasakan" },
+              { kiri: `Konsep ${materi}`, kanan: "Materi inti pembelajaran" },
+              { kiri: "Pengamalan", kanan: "Praktik nyata di rumah & sekolah" }
+            ],
+            verbs: ["pengertian dasar", "ketentuan/rukun", "dalil pendukung", "hikmah dan pengamalan"]
+          },
+          matematika: {
+            emoji: "📐",
+            vocab: [
+              { istilah: "Definisi", arti: `Konsep dasar ${materi}` },
+              { istilah: "Rumus / Pola", arti: "Aturan matematis penyelesaian masalah" },
+              { istilah: "Variabel / Data", arti: "Besaran atau nilai yang diketahui" },
+              { istilah: "Langkah Hitung", arti: "Urutan sistematis mencari solusi" },
+              { istilah: "Aplikasi Nyata", arti: "Penerapan dalam kehidupan sehari-hari" }
+            ],
+            matchPairs: [
+              { kiri: "Diketahui", kanan: "Informasi awal pada soal" },
+              { kiri: "Ditanyakan", kanan: "Target nilai yang dicari" },
+              { kiri: "Rumus / Strategi", kanan: "Alat hitung yang tepat" },
+              { kiri: "Kesimpulan", kanan: "Jawaban akhir beserta satuan" }
+            ],
+            verbs: ["identifikasi unsur soal", "pemilihan rumus yang tepat", "ketelitian langkah hitung", "penafsiran hasil akhir"]
+          },
+          sains: {
+            emoji: "🔬",
+            vocab: [
+              { istilah: "Konsep Inti", arti: `Prinsip ilmiah di balik ${materi}` },
+              { istilah: "Observasi", arti: "Pengamatan fenomena di sekitar kita" },
+              { istilah: "Faktor Pengaruh", arti: "Variabel yang mengubah hasil/proses" },
+              { istilah: "Proses / Mekanisme", arti: "Tahapan terjadinya gejala ilmiah" },
+              { istilah: "Dampak & Solusi", arti: "Manfaat bagi alam & menjaga lingkungan" }
+            ],
+            matchPairs: [
+              { kiri: "Observasi", kanan: "Mengamati gejala dengan indra/alat" },
+              { kiri: "Hipotesis", kanan: "Dugaan sementara yang logis" },
+              { kiri: `Fenomena ${materi}`, kanan: "Objek kajian ilmiah utama" },
+              { kiri: "Kesimpulan", kanan: "Hasil analisis berdasarkan bukti" }
+            ],
+            verbs: ["pengamatan gejala alam", "penjelasan konsep ilmiah", "hubungan sebab-akibat", "penerapan ramah lingkungan"]
+          },
+          inggris: {
+            emoji: "🇬🇧",
+            vocab: [
+              { istilah: "Key Vocabulary", arti: `Kosakata penting pada ${materi}` },
+              { istilah: "Grammar Pattern", arti: "Pola kalimat yang digunakan" },
+              { istilah: "Expression", arti: "Ungkapan komunikasi sehari-hari" },
+              { istilah: "Reading Context", arti: "Memahami makna teks secara utuh" },
+              { istilah: "Writing Task", arti: "Menyusun kalimat sederhana dengan benar" }
+            ],
+            matchPairs: [
+              { kiri: "Vocabulary", kanan: "Daftar kata & maknanya" },
+              { kiri: "Sentence Structure", kanan: "Susunan pola kalimat" },
+              { kiri: "Meaning", kanan: "Arti/pesan utama teks" },
+              { kiri: `Topic: ${materi}`, kanan: "Fokus utama pembelajaran" }
+            ],
+            verbs: ["vocabulary usage", "sentence pattern", "text comprehension", "daily communication"]
+          },
+          informatika: {
+            emoji: "💻",
+            vocab: [
+              { istilah: "Konsep Sistem", arti: `Prinsip kerja utama pada ${materi}` },
+              { istilah: "Input - Proses - Output", arti: "Alur pengolahan informasi" },
+              { istilah: "Logika / Algoritma", arti: "Urutan langkah pemecahan masalah" },
+              { istilah: "Keamanan Digital", arti: "Etika dan perlindungan data" },
+              { istilah: "Karya / Solusi", arti: "Penerapan teknologi yang bermanfaat" }
+            ],
+            matchPairs: [
+              { kiri: "Input", kanan: "Data atau perintah yang dimasukkan" },
+              { kiri: "Proses", kanan: "Pengolahan data sesuai aturan" },
+              { kiri: "Output", kanan: "Hasil informasi yang ditampilkan" },
+              { kiri: "Etika Digital", kanan: "Penggunaan teknologi secara bijak" }
+            ],
+            verbs: ["alur kerja sistem", "langkah logis/algoritma", "keamanan & etika digital", "solusi kreatif berbasis teknologi"]
+          },
+          pjok: {
+            emoji: "🏃",
+            vocab: [
+              { istilah: "Pemanasan", arti: "Persiapan otot & sendi sebelum aktivitas" },
+              { istilah: "Teknik Dasar", arti: `Gerakan pokok dalam ${materi}` },
+              { istilah: "Koordinasi", arti: "Keserasian gerak tubuh yang tepat" },
+              { istilah: "Sportivitas", arti: "Menghargai aturan & teman bermain" },
+              { istilah: "Pendinginan", arti: "Pemulihan detak jantung setelah latihan" }
+            ],
+            matchPairs: [
+              { kiri: "Pemanasan", kanan: "Mencegah cedera otot" },
+              { kiri: "Teknik dasar", kanan: "Keterampilan gerak inti" },
+              { kiri: "Sportivitas", kanan: "Sikap jujur & saling menghargai" },
+              { kiri: "Pendinginan", kanan: "Mengembalikan kondisi tubuh" }
+            ],
+            verbs: ["keselamatan gerak", "teknik dasar", "kerja sama tim", "kebugaran & pola hidup sehat"]
+          },
+          seni: {
+            emoji: "🎨",
+            vocab: [
+              { istilah: "Unsur Karya", arti: `Elemen pembentuk dalam ${materi}` },
+              { istilah: "Teknik & Media", arti: "Alat, bahan, dan cara berkarya" },
+              { istilah: "Prinsip Estetika", arti: "Keseimbangan, irama, dan keserasian" },
+              { istilah: "Apresiasi", arti: "Menghargai makna karya diri & orang lain" },
+              { istilah: "Ekspresi Kreatif", arti: "Wujud ide dan rasa dalam karya" }
+            ],
+            matchPairs: [
+              { kiri: "Media", kanan: "Alat & bahan pembuatan karya" },
+              { kiri: "Teknik", kanan: "Cara mengolah bahan menjadi karya" },
+              { kiri: "Apresiasi", kanan: "Penghargaan terhadap nilai seni" },
+              { kiri: "Kreativitas", kanan: "Gagasan baru & orisinal" }
+            ],
+            verbs: ["unsur seni", "teknik berkarya", "nilai estetika", "apresiasi budaya"]
+          },
+          ips: {
+            emoji: "🌍",
+            vocab: [
+              { istilah: "Konsep Utama", arti: `Gagasan pokok tentang ${materi}` },
+              { istilah: "Latar Belakang", arti: "Faktor penyebab dan konteks peristiwa" },
+              { istilah: "Dampak Sosial", arti: "Pengaruh terhadap masyarakat & lingkungan" },
+              { istilah: "Nilai / Norma", arti: "Sikap bijak dalam kehidupan berbangsa" },
+              { istilah: "Solusi Nyata", arti: "Langkah kontribusi warga negara yang baik" }
+            ],
+            matchPairs: [
+              { kiri: "Faktor Penyebab", kanan: "Asal mula terjadinya fenomena" },
+              { kiri: "Dampak", kanan: "Akibat yang ditimbulkan" },
+              { kiri: `Topik ${materi}`, kanan: "Fokus kajian sosial" },
+              { kiri: "Kontribusi", kanan: "Tindakan positif di masyarakat" }
+            ],
+            verbs: ["latar belakang", "keterkaitan antarfaktor", "dampak bagi masyarakat", "sikap peduli sosial"]
+          },
+          bahasa: {
+            emoji: "📝",
+            vocab: [
+              { istilah: "Ciri / Tujuan", arti: `Fungsi komunikatif dari ${materi}` },
+              { istilah: "Struktur Teks", arti: "Susunan bagian pembuka, isi, dan penutup" },
+              { istilah: "Ide Pokok", arti: "Gagasan utama dalam setiap paragraf" },
+              { istilah: "Kaidah Kebahasaan", arti: "Pemilihan kata dan tanda baca yang tepat" },
+              { istilah: "Produksi Teks", arti: "Menulis atau menyajikan karya secara runtut" }
+            ],
+            matchPairs: [
+              { kiri: "Ide Pokok", kanan: "Gagasan inti paragraf" },
+              { kiri: "Struktur", kanan: "Bagian-bagian penyusun teks" },
+              { kiri: "Kaidah Bahasa", kanan: "Aturan kata & kalimat efektif" },
+              { kiri: "Simpulan", kanan: "Ringkasan pesan utama" }
+            ],
+            verbs: ["struktur teks", "gagasan utama", "kaidah kebahasaan", "menyusun kalimat efektif"]
+          },
+          umum: {
+            emoji: "📘",
+            vocab: [
+              { istilah: "Pengertian", arti: `Konsep dasar tentang ${materi}` },
+              { istilah: "Komponen Utama", arti: "Unsur penting penyusun materi" },
+              { istilah: "Tujuan Belajar", arti: "Keterampilan yang ingin dikuasai" },
+              { istilah: "Contoh Penerapan", arti: "Situasi nyata di sekitar peserta didik" },
+              { istilah: "Evaluasi", arti: "Refleksi pemahaman & tindak lanjut" }
+            ],
+            matchPairs: [
+              { kiri: "Konsep", kanan: "Ide dasar yang dipelajari" },
+              { kiri: "Contoh", kanan: "Penerapan nyata di sekitar" },
+              { kiri: "Tujuan", kanan: "Hasil belajar yang dicapai" },
+              { kiri: "Refleksi", kanan: "Evaluasi diri setelah belajar" }
+            ],
+            verbs: ["konsep dasar", "unsur utama", "langkah penerapan", "sikap dan refleksi"]
+          }
+        };
+
+        const prof = domainProfiles[domain] || domainProfiles.umum;
+        const pgTemplates = [
+          (i) => ({
+            pertanyaan: `Tujuan utama mempelajari materi "${materi}" pada mata pelajaran ${mapel} adalah agar peserta didik mampu ...`,
+            opsi: [
+              `Memahami dan menerapkan ${prof.verbs[0]} serta manfaatnya`,
+              "Menghafal istilah tanpa memahami artinya",
+              "Mengabaikan keterkaitannya dengan kehidupan sehari-hari",
+              "Menyelesaikan tugas tanpa penalaran"
+            ],
+            kunci: "A",
+            pembahasan: `Pembelajaran ${mapel} menekankan pemahaman konsep dan penerapan nyata materi "${materi}".`,
+            emoji: prof.emoji
+          }),
+          (i) => ({
+            pertanyaan: `Aspek penting yang perlu diperhatikan saat menganalisis "${materi}" (${kelas}) adalah ...`,
+            opsi: [
+              "Hanya melihat judul tanpa membaca isi",
+              `Ketepatan ${prof.verbs[1]} sesuai sumber belajar`,
+              "Menebak jawaban tanpa alasan yang jelas",
+              "Mengabaikan contoh dan bukti pendukung"
+            ],
+            kunci: "B",
+            pembahasan: `Dalam mengkaji "${materi}", ${prof.verbs[1]} memastikan jawaban akurat dan sesuai tingkat ${kelas}.`,
+            emoji: "💡"
+          }),
+          (i) => ({
+            pertanyaan: `Manakah sikap yang mencerminkan penerapan nilai "${materi}" di lingkungan sekolah atau rumah?`,
+            opsi: [
+              "Menyimpan ilmu hanya untuk diri sendiri",
+              "Mengabaikan kerja sama dengan teman",
+              `Mempraktikkan ${prof.verbs[3]} secara bertanggung jawab`,
+              "Enggan memperbaiki kesalahan belajar"
+            ],
+            kunci: "C",
+            pembahasan: `Penerapan "${materi}" seharusnya menumbuhkan karakter positif dan tanggung jawab.`,
+            emoji: "🌟"
+          }),
+          (i) => ({
+            pertanyaan: `Ketika menemukan soal atau tantangan baru tentang "${materi}", langkah paling tepat adalah ...`,
+            opsi: [
+              "Langsung menyerah sebelum mencoba",
+              "Menyalin jawaban teman tanpa memahami",
+              "Mengubah aturan materi seenaknya",
+              `Menganalisis ${prof.verbs[2]} secara teliti lalu menyimpulkannya`
+            ],
+            kunci: "D",
+            pembahasan: `Penalaran sistematis terhadap ${prof.verbs[2]} membantu peserta didik menguasai "${materi}".`,
+            emoji: "🎯"
+          }),
+          (i) => ({
+            pertanyaan: `Hal yang sebaiknya dilakukan setelah mempelajari "${materi}" pada mata pelajaran ${mapel} adalah ...`,
+            opsi: [
+              "Menutup buku dan tidak mengulanginya",
+              "Melakukan refleksi dan berlatih menerapkannya",
+              "Menghindari diskusi bersama guru dan teman",
+              "Menganggap semua materi tidak berguna"
+            ],
+            kunci: "B",
+            pembahasan: "Refleksi dan latihan terarah memperkuat pemahaman jangka panjang.",
+            emoji: "✨"
+          })
+        ];
+
+        const pg = [];
+        for (let i = 0; i < pgCount; i++) {
+          const item = pgTemplates[i % pgTemplates.length](i);
+          if (i >= pgTemplates.length) {
+            item.pertanyaan = `[Pendalaman #${i + 1}] ${item.pertanyaan}`;
+          }
+          pg.push(item);
+        }
+
+        const isian = [
+          { soal: `Pokok bahasan utama pada LKPD ${mapel} kali ini adalah _______________.`, jawaban: materi },
+          { soal: `Dua hal penting yang berkaitan dengan "${materi}" adalah _______________ dan _______________.`, jawaban: `${prof.verbs[0]} & ${prof.verbs[1]}` },
+          { soal: `Contoh penerapan "${materi}" dalam kehidupan sehari-hari yaitu _______________.`, jawaban: `Menyesuaikan dengan contoh nyata ${mapel} di sekitar siswa` },
+          { soal: `Manfaat utama memahami "${materi}" bagi saya adalah _______________.`, jawaban: "Menambah wawasan & keterampilan sesuai tujuan belajar" }
+        ];
+
+        return normalizeItem({
+          judul_lkpd: materi,
+          kurikulum: curriculum,
+          satuan_pendidikan: localStorage.getItem("lkpd_last_school") || "Satuan Pendidikan",
+          mata_pelajaran: mapel,
+          fase_kelas: kelas,
+          semester: "Ganjil",
+          alokasi_waktu: "2 x 40 Menit",
+          nama_guru: localStorage.getItem("lkpd_last_teacher") || "Guru Pengampu",
+          sumber_dokumen: `Generator Otomatis (${mapel})`,
+          cp_tp: `Peserta didik kelas ${kelas} mampu memahami, menganalisis, dan menerapkan konsep "${materi}" pada mata pelajaran ${mapel} ${cpTail}`,
+          kosakata: prof.vocab,
+          pg,
+          isian,
+          menjodohkan: prof.matchPairs,
+          uraian: `1. Jelaskan konsep inti dari materi "${materi}" pada mata pelajaran ${mapel} menggunakan bahasamu sendiri!\n2. Berikan 2 contoh nyata penerapan "${materi}" di lingkungan sekolah atau rumah dan jelaskan manfaatnya!`,
+          refleksi: `Apa hal baru yang paling berkesan dari materi "${materi}"? Bagian mana yang masih ingin kamu tanyakan kepada guru?`,
+          catatan_footer: curInfo.footerDefault
+        });
+      }
+
+      async function handleTopicGenerate(e) {
+        e.preventDefault();
+        const mapel = $("topicMapel").value.trim();
+        const kelas = $("topicKelas").value;
+        const materi = $("topicMateri").value.trim();
+        const curriculum = $("quickCurriculum").value;
+        const pgCount = Number($("quickPgCount").value) || 5;
+
+        if (!mapel || !materi) {
+          showToast("Isi Mata Pelajaran dan Materi terlebih dahulu.", "warn");
+          return;
+        }
+
+        const btn = $("btnGenerateTopic");
+        const btnTxt = $("btnGenerateTopicText");
+        const statusEl = $("uploadStatus");
+        btn.disabled = true;
+        btn.classList.add("opacity-75", "cursor-wait");
+        btnTxt.textContent = "Menyusun LKPD...";
+        statusEl.classList.remove("hidden");
+
+        let newItem = null;
+        let modeMsg = "";
+
+        try {
+          if (getGasUrl()) {
+            statusEl.textContent = `🤖 AI sedang menyusun LKPD "${materi}" (${mapel} — ${kelas})...`;
+            try {
+              const res = await gasPost("generateLkpdFromTopic", {
+                mata_pelajaran: mapel,
+                fase_kelas: kelas,
+                materi,
+                kurikulum: curriculum,
+                jumlah_pg: pgCount
+              });
+              if (res.success && res.data && res.data.lkpd) {
+                const ai = res.data.lkpd;
+                const curInfo = CURRICULUM_LABELS[curriculum] || CURRICULUM_LABELS.KBC;
+                newItem = normalizeItem({
+                  judul_lkpd: ai.judul_lkpd || materi,
+                  kurikulum: curriculum,
+                  satuan_pendidikan: localStorage.getItem("lkpd_last_school") || "Satuan Pendidikan",
+                  mata_pelajaran: ai.mata_pelajaran || mapel,
+                  fase_kelas: ai.fase_kelas || kelas,
+                  semester: "Ganjil",
+                  alokasi_waktu: "2 x 40 Menit",
+                  nama_guru: localStorage.getItem("lkpd_last_teacher") || "Guru Pengampu",
+                  sumber_dokumen: `AI (${res.data.penyedia})`,
+                  cp_tp: ai.cp_tp || "",
+                  kosakata: Array.isArray(ai.kosakata) ? ai.kosakata : [],
+                  pg: Array.isArray(ai.pilihan_ganda) ? ai.pilihan_ganda : [],
+                  isian: Array.isArray(ai.isian) ? ai.isian : [],
+                  menjodohkan: Array.isArray(ai.menjodohkan) ? ai.menjodohkan : [],
+                  uraian: ai.uraian || "",
+                  refleksi: ai.refleksi || "",
+                  catatan_footer: ai.catatan_footer || curInfo.footerDefault
+                });
+                modeMsg = `✨ LKPD "${materi}" dibuat otomatis oleh AI ${res.data.penyedia} (${res.data.model}).`;
+              } else {
+                modeMsg = `ℹ️ ${res.message || "Kunci AI belum dipasang"} — Menggunakan draf terstruktur lokal untuk "${materi}". Pasang kunci di 🔑 Pengaturan AI untuk soal faktual otomatis penuh!`;
+              }
+            } catch (aiErr) {
+              modeMsg = `ℹ️ AI belum dapat dihubungi — Menggunakan draf terstruktur lokal untuk "${materi}".`;
+            }
+          } else {
+            modeMsg = `ℹ️ Dibuat dengan Template Cerdas Lokal (${mapel}). Hubungkan Sheets & isi 🔑 Pengaturan AI agar soal faktual & hitungan dibuat langsung oleh AI!`;
+          }
+
+          if (!newItem) {
+            newItem = buildLocalLkpdFromTopic(mapel, kelas, materi, curriculum, pgCount);
+          }
+
+          lkpdList.unshift(newItem);
+          saveLocal();
+          renderList();
+          openPreview(newItem.id, true);
+          statusEl.textContent = `✅ ${modeMsg}`;
+          showToast(`LKPD "${materi}" siap digunakan!`, "success");
+
+          if (getGasUrl()) {
+            await pushUpsertToSheets(newItem);
+          }
+        } catch (err) {
+          statusEl.textContent = `❌ ${err.message}`;
+          showToast(err.message, "error");
+        } finally {
+          btn.disabled = false;
+          btn.classList.remove("opacity-75", "cursor-wait");
+          btnTxt.textContent = "Buat LKPD Otomatis";
+        }
+      }
+
+      function switchHeroTab(mode) {
+        const isTopic = mode === "topic";
+        $("topicForm").classList.toggle("hidden", !isTopic);
+        $("uploadPanel").classList.toggle("hidden", isTopic);
+        $("tabBtnTopic").className = `px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${isTopic ? "bg-white text-emerald-800 shadow-sm" : "text-emerald-50 hover:bg-white/10"}`;
+        $("tabBtnUpload").className = `px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${!isTopic ? "bg-white text-emerald-800 shadow-sm" : "text-emerald-50 hover:bg-white/10"}`;
       }
 
       async function handleQuickUpload(event) {
@@ -2157,12 +2680,29 @@
           renderPgEditor();
         });
 
+        $("tabBtnTopic").addEventListener("click", () => switchHeroTab("topic"));
+        $("tabBtnUpload").addEventListener("click", () => switchHeroTab("upload"));
+        $("topicForm").addEventListener("submit", handleTopicGenerate);
+        document.querySelectorAll("[data-sample]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [m, k, t] = btn.getAttribute("data-sample").split("|");
+            $("topicMapel").value = m;
+            $("topicKelas").value = k;
+            $("topicMateri").value = t;
+            $("topicMateri").focus();
+          });
+        });
+
         $("quickUploadInput").addEventListener("change", handleQuickUpload);
         $("searchInput").addEventListener("input", renderList);
         $("btnExportCsv").addEventListener("click", exportCsv);
         $("btnPrintTop").addEventListener("click", () => {
           if (!activePreviewId && lkpdList.length) openPreview(lkpdList[0].id, false);
           window.print();
+        });
+        $("btnEditPreview").addEventListener("click", () => {
+          const item = lkpdList.find((x) => x.id === activePreviewId);
+          if (item) openFormModal(item, false);
         });
         $("btnPrintPreview").addEventListener("click", () => window.print());
         $("btnSharePreview").addEventListener("click", sharePreview);
