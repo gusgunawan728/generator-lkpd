@@ -602,36 +602,43 @@
           <div id="actionStatus" class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold"></div>
         </section>
 
-        <!-- ========== SECTION 3: UPLOAD DOKUMEN SOAL / MATERI ========== -->
+        <!-- ========== SECTION 3: UPLOAD DOKUMEN SOAL / MATERI (SUPER MUDAH & DRAG-DROP) ========== -->
         <section id="sectionUpload" class="no-print soft-card rounded-3xl p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-700 px-3 py-1 text-[11px] font-extrabold">
                 <span>📄</span><span>UPLOAD FILE SOAL / MATERI</span>
               </span>
-              <h2 class="text-lg font-extrabold text-[#1e1b4b] mt-1.5">Ubah File Ulangan (.docx / .pdf / .txt) Langsung Jadi LKPD</h2>
-              <p class="text-xs text-slate-600">Mendukung ekstraksi otomatis soal asli (termasuk opsi Bahasa Arab <strong>أ ب ج د</strong>) langsung di browser.</p>
+              <h2 class="text-lg font-extrabold text-[#1e1b4b] mt-1.5">Ubah File Ulangan atau Modul Langsung Jadi LKPD</h2>
+              <p class="text-xs text-slate-600">Tarik &amp; lepas file <strong>.docx, .pdf, atau .txt</strong> — atau klik kotak di bawah. Mendukung soal Bahasa Arab (<strong>أ ب ج د</strong>).</p>
             </div>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end rounded-2xl p-4 bg-emerald-50/70 border border-emerald-200">
-            <div class="md:col-span-5">
-              <label for="uploadSourceMode" class="block text-xs font-extrabold text-emerald-900 mb-1">Jenis Dokumen</label>
-              <select id="uploadSourceMode" class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-white border border-emerald-200 focus:ring-2 focus:ring-emerald-400 focus:outline-none">
-                <option value="bank_soal">📝 Dokumen Ulangan / Bank Soal (Ekstrak soal asli)</option>
-                <option value="materi">📘 Modul / RPP / Ebook (Salin ringkasan materi)</option>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-6">
+              <label for="uploadSourceMode" class="block text-xs font-extrabold text-emerald-900 mb-1">1. Pilih Tujuan File</label>
+              <select id="uploadSourceMode" class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-50/70 border border-emerald-200 focus:ring-2 focus:ring-emerald-400 focus:outline-none">
+                <option value="bank_soal">📝 File Berisi Soal Ulangan → Langsung Ekstrak Jadi LKPD</option>
+                <option value="materi">📘 File Berisi Modul / Materi → Salin Prompt untuk AI Gratis</option>
               </select>
             </div>
-            <div class="md:col-span-4">
-              <label for="quickMapel" class="block text-xs font-extrabold text-emerald-900 mb-1">Mata Pelajaran (opsional)</label>
-              <input id="quickMapel" list="mapelList" type="text" placeholder="Deteksi otomatis" class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl bg-white border border-emerald-200 focus:ring-2 focus:ring-emerald-400 focus:outline-none" />
-            </div>
-            <div class="md:col-span-3">
-              <label class="cursor-pointer w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-105 text-white font-extrabold text-sm px-4 py-2.5 rounded-xl shadow transition">
-                <span>📂</span><span>Pilih File</span>
-                <input id="quickUploadInput" type="file" accept=".txt,.md,.docx,.pdf" class="hidden" />
-              </label>
+            <div class="md:col-span-6">
+              <label for="quickMapel" class="block text-xs font-extrabold text-emerald-900 mb-1">2. Mata Pelajaran (Opsional)</label>
+              <input id="quickMapel" list="mapelList" type="text" autocomplete="off" placeholder="Kosongkan untuk deteksi otomatis..." class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl bg-emerald-50/70 border border-emerald-200 focus:ring-2 focus:ring-emerald-400 focus:outline-none" />
             </div>
           </div>
+
+          <!-- Area Drag & Drop Besar & Ramah Pemula -->
+          <label id="uploadDropZone" for="quickUploadInput" class="cursor-pointer block rounded-2xl border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-gradient-to-br from-emerald-50/80 via-white to-sky-50/80 p-6 sm:p-7 text-center transition">
+            <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center text-2xl shadow-md shadow-emerald-200 mb-3">
+              📂
+            </div>
+            <div class="text-sm sm:text-base font-extrabold text-[#1e1b4b]">Klik di sini untuk pilih file, atau tarik file ke kotak ini</div>
+            <div class="text-xs text-slate-500 mt-1">Format didukung: <strong>.docx</strong> (Word), <strong>.pdf</strong>, <strong>.txt</strong>, <strong>.md</strong></div>
+            <input id="quickUploadInput" type="file" accept=".txt,.md,.docx,.pdf" class="hidden" />
+          </label>
+
+          <div id="uploadFeedback" class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border"></div>
         </section>
 
         <!-- ========== SECTION 4: DAFTAR LKPD TERSIMPAN ========== -->
@@ -1566,25 +1573,55 @@
         });
       }
 
-      async function handleQuickUpload(e) {
-        const file = e.target.files?.[0];
+      async function processUploadedFile(file) {
         if (!file) return;
+        const fb = $("uploadFeedback");
+        const showFb = (msg, ok = true) => {
+          fb.textContent = msg;
+          fb.className = `rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border ${ok ? "bg-emerald-50 text-emerald-800 border-emerald-200" : "bg-rose-50 text-rose-800 border-rose-200"}`;
+          fb.classList.remove("hidden");
+        };
+
+        showFb(`⏳ Sedang membaca isi file "${file.name}"...`, true);
         try {
           const text = await extractTextFromFile(file);
-          if (!text.trim()) throw new Error("Isi file kosong atau berupa gambar scan.");
+          if (!text.trim()) throw new Error("Isi file kosong atau berupa gambar scan tanpa teks.");
+
+          const mode = $("uploadSourceMode").value;
+          if (mode === "materi") {
+            const title = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
+            const mapel = $("quickMapel").value.trim() || (hasArabic(text) ? "Bahasa Arab" : $("topicMapel").value.trim() || "Umum");
+            $("topicMapel").value = mapel;
+            populateTopicDropdown(title);
+            const fullPrompt = buildPromptText() + "\n\nTEKS SUMBER DARI FILE (" + file.name + "):\n" + text.slice(0, 12000);
+            $("promptPreviewBox").value = fullPrompt;
+            try { await navigator.clipboard.writeText(fullPrompt); } catch {}
+            showFb(`✅ File "${file.name}" terbaca (${text.length.toLocaleString("id-ID")} karakter)! Prompt berisi materi file sudah otomatis disalin — tinggal tempel (Ctrl+V) di Gemini / ChatGPT / Claude, lalu tempel balasan JSON-nya di Langkah 3.`, true);
+            showToast("Prompt berisi materi file otomatis disalin!", "success");
+            $("sectionBuat").scrollIntoView({ behavior: "smooth", block: "start" });
+            return;
+          }
+
           const item = parseExistingQuestionsFromText(text, file.name, $("quickCurriculum").value, $("quickMapel").value.trim(), getRequestedPgCount());
           lkpdList.unshift(item);
           saveLocal();
           renderList();
           updateStats();
           openPreview(item.id, true);
+          showFb(`✅ Berhasil mengekstrak ${item.pg.length} soal PG dari "${file.name}"! Pratinjau & tombol Download .docx sudah terbuka di bawah.`, true);
           showToast(`Berhasil mengekstrak ${item.pg.length} soal PG dari "${file.name}"!`, "success");
           if (getGasUrl()) await pushUpsertToSheets(item);
         } catch (err) {
+          showFb(`❌ ${err.message}`, false);
           showToast(err.message, "error");
-        } finally {
-          e.target.value = "";
         }
+      }
+
+      async function handleQuickUpload(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        await processUploadedFile(file);
+        e.target.value = "";
       }
 
       // ======================================================================
@@ -2283,6 +2320,19 @@
         $("btnFocusPaste").addEventListener("click", () => { $("pasteJsonInput").scrollIntoView({ behavior: "smooth", block: "center" }); $("pasteJsonInput").focus(); });
         $("btnImportPromptJson").addEventListener("click", handleImportJson);
         $("quickUploadInput").addEventListener("change", handleQuickUpload);
+        const dropZone = $("uploadDropZone");
+        ["dragenter", "dragover"].forEach((ev) => dropZone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropZone.classList.add("border-emerald-600", "bg-emerald-100/70");
+        }));
+        ["dragleave", "drop"].forEach((ev) => dropZone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove("border-emerald-600", "bg-emerald-100/70");
+        }));
+        dropZone.addEventListener("drop", async (e) => {
+          const file = e.dataTransfer?.files?.[0];
+          if (file) await processUploadedFile(file);
+        });
 
         $("btnModeSiswa").addEventListener("click", () => { previewMode = "siswa"; $("btnModeSiswa").className = "px-3 py-1.5 rounded-full text-xs font-extrabold transition bg-white text-emerald-700 shadow-sm"; $("btnModeGuru").className = "px-3 py-1.5 rounded-full text-xs font-extrabold transition text-slate-600"; const it = lkpdList.find((x) => x.id === activePreviewId); if (it) renderPreview(it); });
         $("btnModeGuru").addEventListener("click", () => { previewMode = "guru"; $("btnModeGuru").className = "px-3 py-1.5 rounded-full text-xs font-extrabold transition bg-white text-violet-700 shadow-sm"; $("btnModeSiswa").className = "px-3 py-1.5 rounded-full text-xs font-extrabold transition text-slate-600"; const it = lkpdList.find((x) => x.id === activePreviewId); if (it) renderPreview(it); });
