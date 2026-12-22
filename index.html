@@ -303,6 +303,48 @@
             </button>
           </div>
 
+          <!-- Bar Identitas Cover LKPD (Tersimpan Otomatis di Browser) -->
+          <div class="rounded-2xl p-4 border border-rose-100 space-y-3" style="background: linear-gradient(120deg, #fff5f5 0%, #fff8eb 55%, #f5f3ff 100%);">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-rose-900 uppercase tracking-wider">🏫 Identitas Cover LKPD (Tampil di Bagian Atas Dokumen &amp; .docx)</div>
+              <span class="text-[10px] font-bold text-rose-700 bg-white/80 px-2.5 py-0.5 rounded-full border border-rose-200">Tersimpan otomatis</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <div class="md:col-span-4">
+                <label for="genSatuanPendidikan" class="block text-xs font-extrabold text-slate-700 mb-1">Nama Satuan Pendidikan *</label>
+                <input id="genSatuanPendidikan" type="text" placeholder="Contoh: MTs Negeri Kota Cimahi" class="w-full px-3 py-2 text-sm font-medium rounded-xl bg-white border border-rose-200 focus:ring-2 focus:ring-rose-300 focus:outline-none" />
+              </div>
+              <div class="md:col-span-4">
+                <label for="genKementerian" class="block text-xs font-extrabold text-slate-700 mb-1">Kementerian / Instansi *</label>
+                <input id="genKementerian" list="kementerianList" type="text" placeholder="Pilih atau ketik kementerian..." class="w-full px-3 py-2 text-sm font-medium rounded-xl bg-white border border-rose-200 focus:ring-2 focus:ring-rose-300 focus:outline-none" />
+                <datalist id="kementerianList">
+                  <option value="Kementerian Agama Republik Indonesia"></option>
+                  <option value="Kementerian Pendidikan Dasar dan Menengah (Kemendikdasmen)"></option>
+                  <option value="Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi"></option>
+                </datalist>
+              </div>
+              <div class="md:col-span-4">
+                <label for="genNamaGuru" class="block text-xs font-extrabold text-slate-700 mb-1">Nama Guru Mapel / Pengajar *</label>
+                <input id="genNamaGuru" type="text" placeholder="Contoh: Agus Gunawan, M.Pd." class="w-full px-3 py-2 text-sm font-medium rounded-xl bg-white border border-rose-200 focus:ring-2 focus:ring-rose-300 focus:outline-none" />
+              </div>
+              <div class="md:col-span-4">
+                <label for="genTahunPelajaran" class="block text-xs font-extrabold text-slate-700 mb-1">Tahun Pelajaran *</label>
+                <input id="genTahunPelajaran" type="text" value="2026/2027" placeholder="2026/2027" class="w-full px-3 py-2 text-sm font-medium rounded-xl bg-white border border-rose-200 focus:ring-2 focus:ring-rose-300 focus:outline-none" />
+              </div>
+              <div class="md:col-span-4">
+                <label for="genSemester" class="block text-xs font-extrabold text-slate-700 mb-1">Semester *</label>
+                <select id="genSemester" class="w-full px-3 py-2 text-sm font-semibold rounded-xl bg-white border border-rose-200 focus:ring-2 focus:ring-rose-300 focus:outline-none">
+                  <option value="Ganjil">Ganjil</option>
+                  <option value="Genap">Genap</option>
+                </select>
+              </div>
+              <div class="md:col-span-4">
+                <label for="genAlokasiWaktu" class="block text-xs font-extrabold text-slate-700 mb-1">Alokasi Waktu</label>
+                <input id="genAlokasiWaktu" type="text" value="2 x 40 Menit" placeholder="2 x 40 Menit" class="w-full px-3 py-2 text-sm font-medium rounded-xl bg-white border border-rose-200 focus:ring-2 focus:ring-rose-300 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
           <!-- Bar Pengaturan Soal (Pastel Grid) -->
           <div class="rounded-2xl p-4 border border-violet-100 space-y-3" style="background: linear-gradient(120deg, #faf7ff 0%, #f3f9ff 100%);">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
@@ -644,6 +686,14 @@
           <div>
             <label for="f_satuan_pendidikan" class="block text-xs font-bold text-slate-700 mb-1">Satuan Pendidikan *</label>
             <input id="f_satuan_pendidikan" required type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label for="f_kementerian" class="block text-xs font-bold text-slate-700 mb-1">Kementerian / Instansi</label>
+            <input id="f_kementerian" list="kementerianList" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label for="f_tahun_pelajaran" class="block text-xs font-bold text-slate-700 mb-1">Tahun Pelajaran</label>
+            <input id="f_tahun_pelajaran" type="text" placeholder="2026/2027" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
           </div>
           <div>
             <label for="f_mata_pelajaran" class="block text-xs font-bold text-slate-700 mb-1">Mata Pelajaran *</label>
@@ -1019,9 +1069,11 @@
           tanggal: String(raw.tanggal || new Date().toLocaleDateString("id-ID")),
           judul_lkpd: String(raw.judul_lkpd || "LKPD Baru"),
           kurikulum: cur,
+          kementerian: String(raw.kementerian || (cur === "NASIONAL" ? "Kementerian Pendidikan Dasar dan Menengah (Kemendikdasmen)" : "Kementerian Agama Republik Indonesia")),
           satuan_pendidikan: String(raw.satuan_pendidikan || "Satuan Pendidikan"),
           mata_pelajaran: String(raw.mata_pelajaran || "Umum"),
           fase_kelas: String(raw.fase_kelas || "Fase D / Kelas VII"),
+          tahun_pelajaran: String(raw.tahun_pelajaran || "2026/2027"),
           semester: String(raw.semester || "Ganjil"),
           alokasi_waktu: String(raw.alokasi_waktu || "2 x 40 Menit"),
           nama_guru: String(raw.nama_guru || "Guru Pengampu"),
@@ -1269,15 +1321,19 @@
         try {
           const obj = parseSmartJson(raw);
           const cur = $("quickCurriculum").value;
+          const identitas = getIdentityInputs();
+          saveIdentityDefaults(identitas);
           const item = normalizeItem({
             judul_lkpd: obj.judul_lkpd || getSelectedTopicValue() || "LKPD Baru",
             kurikulum: cur,
-            satuan_pendidikan: localStorage.getItem("lkpd_last_school") || "Satuan Pendidikan",
+            kementerian: identitas.kementerian,
+            satuan_pendidikan: identitas.satuan_pendidikan,
             mata_pelajaran: obj.mata_pelajaran || $("topicMapel").value.trim() || "Umum",
             fase_kelas: obj.fase_kelas || $("topicKelas").value || "Fase D / Kelas VII",
-            semester: "Ganjil",
-            alokasi_waktu: "2 x 40 Menit",
-            nama_guru: localStorage.getItem("lkpd_last_teacher") || "Guru Pengampu",
+            tahun_pelajaran: identitas.tahun_pelajaran,
+            semester: identitas.semester,
+            alokasi_waktu: identitas.alokasi_waktu,
+            nama_guru: identitas.nama_guru,
             sumber_dokumen: "Salin Prompt AI",
             cp_tp: obj.cp_tp || "",
             kosakata: Array.isArray(obj.kosakata) ? obj.kosakata : [],
@@ -1391,13 +1447,19 @@
         const title = sourceLabel.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
         const mapel = userMapel || (hasArabic(text) ? "Bahasa Arab" : "Umum");
         const trimmedPg = pg.slice(0, targetPg);
+        const identitas = getIdentityInputs();
+        saveIdentityDefaults(identitas);
         return normalizeItem({
           judul_lkpd: title,
           kurikulum: curriculum,
-          satuan_pendidikan: localStorage.getItem("lkpd_last_school") || "Satuan Pendidikan",
+          kementerian: identitas.kementerian,
+          satuan_pendidikan: identitas.satuan_pendidikan,
           mata_pelajaran: mapel,
           fase_kelas: $("topicKelas").value || "Fase D / Kelas VII",
-          nama_guru: localStorage.getItem("lkpd_last_teacher") || "Guru Pengampu",
+          tahun_pelajaran: identitas.tahun_pelajaran,
+          semester: identitas.semester,
+          alokasi_waktu: identitas.alokasi_waktu,
+          nama_guru: identitas.nama_guru,
           sumber_dokumen: sourceLabel,
           cp_tp: `Latihan & evaluasi ${mapel} bersumber dari dokumen "${title}".`,
           kosakata: trimmedPg.slice(0, 5).map((q, i) => ({ istilah: `Soal #${i + 1}`, arti: q.pertanyaan.slice(0, 60) })),
@@ -1656,18 +1718,54 @@
         });
       }
 
+      function getIdentityInputs() {
+        const cur = $("quickCurriculum").value;
+        const defaultKem = cur === "NASIONAL"
+          ? "Kementerian Pendidikan Dasar dan Menengah (Kemendikdasmen)"
+          : "Kementerian Agama Republik Indonesia";
+        return {
+          satuan_pendidikan: $("genSatuanPendidikan").value.trim() || localStorage.getItem("lkpd_last_school") || "Satuan Pendidikan",
+          kementerian: $("genKementerian").value.trim() || localStorage.getItem("lkpd_last_ministry") || defaultKem,
+          nama_guru: $("genNamaGuru").value.trim() || localStorage.getItem("lkpd_last_teacher") || "Guru Pengampu",
+          tahun_pelajaran: $("genTahunPelajaran").value.trim() || localStorage.getItem("lkpd_last_year") || "2026/2027",
+          semester: $("genSemester").value || localStorage.getItem("lkpd_last_semester") || "Ganjil",
+          alokasi_waktu: $("genAlokasiWaktu").value.trim() || localStorage.getItem("lkpd_last_duration") || "2 x 40 Menit"
+        };
+      }
+
+      function saveIdentityDefaults(idn) {
+        if (idn.satuan_pendidikan && idn.satuan_pendidikan !== "Satuan Pendidikan") localStorage.setItem("lkpd_last_school", idn.satuan_pendidikan);
+        if (idn.kementerian) localStorage.setItem("lkpd_last_ministry", idn.kementerian);
+        if (idn.nama_guru && idn.nama_guru !== "Guru Pengampu") localStorage.setItem("lkpd_last_teacher", idn.nama_guru);
+        if (idn.tahun_pelajaran) localStorage.setItem("lkpd_last_year", idn.tahun_pelajaran);
+        if (idn.semester) localStorage.setItem("lkpd_last_semester", idn.semester);
+        if (idn.alokasi_waktu) localStorage.setItem("lkpd_last_duration", idn.alokasi_waktu);
+      }
+
+      function loadIdentityDefaults() {
+        $("genSatuanPendidikan").value = localStorage.getItem("lkpd_last_school") || "";
+        $("genKementerian").value = localStorage.getItem("lkpd_last_ministry") || "Kementerian Agama Republik Indonesia";
+        $("genNamaGuru").value = localStorage.getItem("lkpd_last_teacher") || "";
+        $("genTahunPelajaran").value = localStorage.getItem("lkpd_last_year") || "2026/2027";
+        $("genSemester").value = localStorage.getItem("lkpd_last_semester") || "Ganjil";
+        $("genAlokasiWaktu").value = localStorage.getItem("lkpd_last_duration") || "2 x 40 Menit";
+      }
+
       function openFormModal(prefill = null, isNew = false) {
         const isEdit = Boolean(prefill && prefill.id && !isNew);
+        const idn = getIdentityInputs();
         $("f_id").value = isEdit ? prefill.id : "";
         $("modalTitle").textContent = isEdit ? "Edit LKPD" : "Input Manual LKPD";
         $("f_judul_lkpd").value = prefill?.judul_lkpd || "";
         $("f_kurikulum").value = prefill?.kurikulum || $("quickCurriculum").value || "KBC";
-        $("f_satuan_pendidikan").value = prefill?.satuan_pendidikan || localStorage.getItem("lkpd_last_school") || "";
+        $("f_satuan_pendidikan").value = prefill?.satuan_pendidikan || idn.satuan_pendidikan;
+        $("f_kementerian").value = prefill?.kementerian || idn.kementerian;
+        $("f_tahun_pelajaran").value = prefill?.tahun_pelajaran || idn.tahun_pelajaran;
         $("f_mata_pelajaran").value = prefill?.mata_pelajaran || $("topicMapel").value.trim() || "";
         $("f_fase_kelas").value = prefill?.fase_kelas || $("topicKelas").value || "Fase D / Kelas VII";
-        $("f_semester").value = prefill?.semester || "Ganjil";
-        $("f_alokasi_waktu").value = prefill?.alokasi_waktu || "2 x 40 Menit";
-        $("f_nama_guru").value = prefill?.nama_guru || localStorage.getItem("lkpd_last_teacher") || "";
+        $("f_semester").value = prefill?.semester || idn.semester;
+        $("f_alokasi_waktu").value = prefill?.alokasi_waktu || idn.alokasi_waktu;
+        $("f_nama_guru").value = prefill?.nama_guru || idn.nama_guru;
         $("f_sumber_dokumen").value = prefill?.sumber_dokumen || "Input Manual";
         $("f_cp_tp").value = prefill?.cp_tp || "";
         $("f_kosakata_text").value = (prefill?.kosakata || []).map((k) => k.arti ? `${k.istilah} = ${k.arti}` : k.istilah).join("\n");
@@ -1697,9 +1795,11 @@
           tanggal: existing?.tanggal || new Date().toLocaleDateString("id-ID"),
           judul_lkpd: $("f_judul_lkpd").value.trim(),
           kurikulum: $("f_kurikulum").value,
+          kementerian: $("f_kementerian").value.trim(),
           satuan_pendidikan: $("f_satuan_pendidikan").value.trim(),
           mata_pelajaran: $("f_mata_pelajaran").value.trim(),
           fase_kelas: $("f_fase_kelas").value.trim(),
+          tahun_pelajaran: $("f_tahun_pelajaran").value.trim(),
           semester: $("f_semester").value,
           alokasi_waktu: $("f_alokasi_waktu").value.trim(),
           nama_guru: $("f_nama_guru").value.trim(),
@@ -1780,15 +1880,62 @@
 
         $("previewContent").innerHTML = `
           <div class="lkpd-sheet space-y-3 min-w-[320px]">
-            <div class="text-center space-y-1.5 pb-1">
-              ${isGuru ? `<div class="inline-block bg-emerald-700 text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full">PEGANGAN GURU — KUNCI, PEMBAHASAN &amp; INDIKATOR CP</div>` : ""}
-              <h2 class="text-xl sm:text-2xl font-extrabold text-indigo-950 rtl-auto">${escapeHtml(item.judul_lkpd)}</h2>
-              <div class="inline-block text-white text-xs font-bold px-3.5 py-1 rounded-full" style="background:${cur.badgeBg};">${escapeHtml(cur.short)} • ${escapeHtml(item.mata_pelajaran)} • ${escapeHtml(item.fase_kelas)} • ${escapeHtml(item.satuan_pendidikan)}</div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-xl bg-sky-100 border-2 border-sky-300 px-3.5 py-2 text-xs font-bold text-slate-800">
-              <div>Nama : <span class="font-normal">${isGuru ? "(Kunci Guru)" : "___________________"}</span></div>
-              <div>Kelas : <span class="font-normal">${escapeHtml(item.fase_kelas)}</span></div>
-              <div>Tanggal : <span class="font-normal">${isGuru ? escapeHtml(item.tanggal) : "______________"}</span></div>
+            <!-- COVER RESMI LKPD -->
+            <div class="rounded-2xl bg-white border-2 border-indigo-200 p-4 space-y-3 shadow-xs">
+              <div class="text-center border-b-2 border-indigo-900 pb-2.5 space-y-0.5">
+                <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-indigo-800">${escapeHtml(item.kementerian || "Kementerian Agama Republik Indonesia")}</div>
+                <div class="text-sm sm:text-base font-extrabold uppercase text-[#1e1b4b]">${escapeHtml(item.satuan_pendidikan)}</div>
+                <div class="text-[11px] font-bold text-slate-500">LEMBAR KERJA PESERTA DIDIK (LKPD) • TAHUN PELAJARAN ${escapeHtml(item.tahun_pelajaran || "2026/2027")}</div>
+              </div>
+
+              <div class="text-center space-y-1.5">
+                ${isGuru ? `<div class="inline-block bg-emerald-700 text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full">PEGANGAN GURU — KUNCI, PEMBAHASAN &amp; INDIKATOR CP</div>` : ""}
+                <h2 class="text-xl sm:text-2xl font-extrabold text-indigo-950 rtl-auto">${escapeHtml(item.judul_lkpd)}</h2>
+                <div class="inline-block text-white text-xs font-bold px-3.5 py-1 rounded-full" style="background:${cur.badgeBg};">${escapeHtml(cur.short)} • ${escapeHtml(item.mata_pelajaran)} • ${escapeHtml(item.fase_kelas)}</div>
+              </div>
+
+              <!-- Tabel Identitas Resmi LKPD -->
+              <table class="w-full border-collapse text-xs">
+                <tbody>
+                  <tr>
+                    <td class="border border-slate-200 bg-violet-50/70 px-2.5 py-1.5 font-bold text-slate-700 w-[22%]">Satuan Pendidikan</td>
+                    <td class="border border-slate-200 px-2.5 py-1.5 w-[28%]">${escapeHtml(item.satuan_pendidikan)}</td>
+                    <td class="border border-slate-200 bg-violet-50/70 px-2.5 py-1.5 font-bold text-slate-700 w-[22%]">Tahun Pelajaran</td>
+                    <td class="border border-slate-200 px-2.5 py-1.5 w-[28%]">${escapeHtml(item.tahun_pelajaran || "2026/2027")}</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-200 bg-violet-50/70 px-2.5 py-1.5 font-bold text-slate-700">Nama Pengajar</td>
+                    <td class="border border-slate-200 px-2.5 py-1.5">${escapeHtml(item.nama_guru)}</td>
+                    <td class="border border-slate-200 bg-violet-50/70 px-2.5 py-1.5 font-bold text-slate-700">Semester</td>
+                    <td class="border border-slate-200 px-2.5 py-1.5">${escapeHtml(item.semester)}</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-200 bg-violet-50/70 px-2.5 py-1.5 font-bold text-slate-700">Mata Pelajaran</td>
+                    <td class="border border-slate-200 px-2.5 py-1.5">${escapeHtml(item.mata_pelajaran)}</td>
+                    <td class="border border-slate-200 bg-violet-50/70 px-2.5 py-1.5 font-bold text-slate-700">Kelas / Fase</td>
+                    <td class="border border-slate-200 px-2.5 py-1.5">${escapeHtml(item.fase_kelas)}</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-200 bg-violet-50/70 px-2.5 py-1.5 font-bold text-slate-700">Kurikulum</td>
+                    <td class="border border-slate-200 px-2.5 py-1.5">${escapeHtml(cur.short)}</td>
+                    <td class="border border-slate-200 bg-violet-50/70 px-2.5 py-1.5 font-bold text-slate-700">Alokasi Waktu</td>
+                    <td class="border border-slate-200 px-2.5 py-1.5">${escapeHtml(item.alokasi_waktu)}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- Baris Identitas Peserta Didik -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-xl bg-sky-100 border-2 border-sky-300 px-3.5 py-2 text-xs font-bold text-slate-800">
+                <div>Nama Siswa : <span class="font-normal">${isGuru ? "(Kunci Guru)" : "___________________"}</span></div>
+                <div>No. Absen / Kelas : <span class="font-normal">${isGuru ? escapeHtml(item.fase_kelas) : "_______"}</span></div>
+                <div>Tanggal : <span class="font-normal">${isGuru ? escapeHtml(item.tanggal) : "______________"}</span></div>
+              </div>
+
+              <!-- Petunjuk Pengerjaan & CP/TP Ringkas -->
+              <div class="rounded-xl bg-amber-50/80 border border-amber-200 px-3.5 py-2 text-[11px] text-slate-700 space-y-1">
+                <div><strong>Petunjuk Pengerjaan:</strong> (1) Berdoalah sebelum mengerjakan. (2) Bacalah ringkasan materi/kosakata dengan teliti. (3) Kerjakan seluruh soal secara jujur dan mandiri. (4) Periksa kembali jawaban sebelum dikumpulkan.</div>
+                ${item.cp_tp ? `<div class="rtl-auto"><strong>Capaian / Tujuan Pembelajaran (CP/TP):</strong> ${nl2br(item.cp_tp)}</div>` : ""}
+              </div>
             </div>
             ${vocabHtml ? `<div class="rounded-2xl border-2 border-violet-400 bg-violet-50 p-3 space-y-2"><div class="inline-block bg-violet-700 text-white text-xs font-extrabold px-3 py-1 rounded-full">⭐ Kosakata / Konsep Inti</div>${vocabHtml}</div>` : ""}
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
@@ -1845,15 +1992,38 @@
           const strip = (title, fill) => new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: noB, rows: [new TableRow({ children: [new TableCell({ borders: noB, shading: { fill, type: ShadingType.CLEAR }, margins: pad(60, 60, 100, 100), children: [para(run(title, { bold: true, color: "FFFFFF", size: 19 }), { spacing: { before: 0, after: 0 } })] })] })] });
 
           const children = [];
+          // Kop / Cover Atas Resmi LKPD
+          children.push(para(run(String(item.kementerian || "Kementerian Agama Republik Indonesia").toUpperCase(), { bold: true, color: "312E81", size: 20 }), { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 10 } }));
+          children.push(para(run(String(item.satuan_pendidikan || "").toUpperCase(), { bold: true, color: "1E1B4B", size: 24 }), { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 10 } }));
+          children.push(para(run(`LEMBAR KERJA PESERTA DIDIK (LKPD) • TAHUN PELAJARAN ${item.tahun_pelajaran || "2026/2027"}`, { bold: true, color: "475569", size: 16 }), { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 45 } }));
           if (isGuru) children.push(para(run("PEGANGAN GURU — KUNCI, PEMBAHASAN & INDIKATOR CP", { bold: true, color: "047857", size: 17 }), { alignment: AlignmentType.CENTER }));
           children.push(para(run(item.judul_lkpd, { bold: true, color: "1E1B4B", size: 30 }), { alignment: AlignmentType.CENTER, rtl: hasArabic(item.judul_lkpd) }));
-          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: noB, rows: [new TableRow({ children: [new TableCell({ borders: noB, shading: { fill: badgeHex, type: ShadingType.CLEAR }, margins: pad(55, 55, 100, 100), children: [para(run(`${cur.short} • ${item.mata_pelajaran} • ${item.fase_kelas} • ${item.satuan_pendidikan}`, { bold: true, color: "FFFFFF", size: 17 }), { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 } })] })] })] }));
-          children.push(para(run("", { size: 6 })));
+          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: noB, rows: [new TableRow({ children: [new TableCell({ borders: noB, shading: { fill: badgeHex, type: ShadingType.CLEAR }, margins: pad(50, 50, 100, 100), children: [para(run(`${cur.short} • ${item.mata_pelajaran} • ${item.fase_kelas}`, { bold: true, color: "FFFFFF", size: 17 }), { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 } })] })] })] }));
+          children.push(para(run("", { size: 4 })));
+          // Tabel Identitas Lengkap LKPD
+          const idRow = (l1, v1, l2, v2) => new TableRow({ children: [
+            new TableCell({ width: { size: 22, type: WidthType.PERCENTAGE }, shading: { fill: "F5F3FF", type: ShadingType.CLEAR }, borders: bAll("CBD5E1", 6), margins: pad(38, 38, 70, 60), children: [para(run(l1, { bold: true, size: 16 }))] }),
+            new TableCell({ width: { size: 28, type: WidthType.PERCENTAGE }, borders: bAll("CBD5E1", 6), margins: pad(38, 38, 70, 60), children: [para(run(v1, { size: 16 }))] }),
+            new TableCell({ width: { size: 22, type: WidthType.PERCENTAGE }, shading: { fill: "F5F3FF", type: ShadingType.CLEAR }, borders: bAll("CBD5E1", 6), margins: pad(38, 38, 70, 60), children: [para(run(l2, { bold: true, size: 16 }))] }),
+            new TableCell({ width: { size: 28, type: WidthType.PERCENTAGE }, borders: bAll("CBD5E1", 6), margins: pad(38, 38, 70, 60), children: [para(run(v2, { size: 16 }))] })
+          ] });
+          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [
+            idRow("Satuan Pendidikan", item.satuan_pendidikan, "Tahun Pelajaran", item.tahun_pelajaran || "2026/2027"),
+            idRow("Nama Pengajar", item.nama_guru, "Semester", item.semester),
+            idRow("Mata Pelajaran", item.mata_pelajaran, "Kelas / Fase", item.fase_kelas),
+            idRow("Kurikulum", cur.short, "Alokasi Waktu", item.alokasi_waktu)
+          ] }));
+          children.push(para(run("", { size: 4 })));
           children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: bAll("7DD3FC", 10), rows: [new TableRow({ children: [
-            new TableCell({ width: { size: 40, type: WidthType.PERCENTAGE }, shading: { fill: "E0F2FE", type: ShadingType.CLEAR }, margins: pad(60, 60, 100, 80), children: [para([run("Nama : ", { bold: true, size: 18 }), run(isGuru ? "(Kunci Guru)" : "_______________", { size: 18 })])] }),
-            new TableCell({ width: { size: 30, type: WidthType.PERCENTAGE }, shading: { fill: "E0F2FE", type: ShadingType.CLEAR }, margins: pad(60, 60, 80, 80), children: [para([run("Kelas : ", { bold: true, size: 18 }), run(item.fase_kelas, { size: 18 })])] }),
-            new TableCell({ width: { size: 30, type: WidthType.PERCENTAGE }, shading: { fill: "E0F2FE", type: ShadingType.CLEAR }, margins: pad(60, 60, 80, 100), children: [para([run("Tanggal : ", { bold: true, size: 18 }), run(isGuru ? item.tanggal : "___________", { size: 18 })])] })
+            new TableCell({ width: { size: 40, type: WidthType.PERCENTAGE }, shading: { fill: "E0F2FE", type: ShadingType.CLEAR }, margins: pad(55, 55, 100, 80), children: [para([run("Nama Siswa : ", { bold: true, size: 17 }), run(isGuru ? "(Kunci Guru)" : "_______________", { size: 17 })])] }),
+            new TableCell({ width: { size: 30, type: WidthType.PERCENTAGE }, shading: { fill: "E0F2FE", type: ShadingType.CLEAR }, margins: pad(55, 55, 80, 80), children: [para([run("No. Absen / Kelas : ", { bold: true, size: 17 }), run(isGuru ? item.fase_kelas : "______", { size: 17 })])] }),
+            new TableCell({ width: { size: 30, type: WidthType.PERCENTAGE }, shading: { fill: "E0F2FE", type: ShadingType.CLEAR }, margins: pad(55, 55, 80, 100), children: [para([run("Tanggal : ", { bold: true, size: 17 }), run(isGuru ? item.tanggal : "___________", { size: 17 })])] })
           ] })] }));
+          children.push(para(run("", { size: 4 })));
+          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: bAll("FCD34D", 6), rows: [new TableRow({ children: [new TableCell({ shading: { fill: "FFFBEB", type: ShadingType.CLEAR }, margins: pad(45, 45, 90, 90), children: [
+            para([run("Petunjuk Pengerjaan: ", { bold: true, size: 15 }), run("(1) Berdoalah sebelum mengerjakan. (2) Bacalah ringkasan materi/kosakata dengan teliti. (3) Kerjakan seluruh soal secara jujur dan mandiri. (4) Periksa kembali jawaban sebelum dikumpulkan.", { size: 15 })]),
+            ...(item.cp_tp ? [para([run("CP/TP: ", { bold: true, size: 15 }), run(item.cp_tp, { size: 15 })], { rtl: hasArabic(item.cp_tp) })] : [])
+          ] })] })] }));
           children.push(para(run("", { size: 6 })));
 
           // Kosakata
@@ -2088,7 +2258,12 @@
           lkpdList = Array.isArray(saved) && saved.length ? saved.map(normalizeItem) : INITIAL_DATA.map(normalizeItem);
         } catch { lkpdList = INITIAL_DATA.map(normalizeItem); }
         saveLocal();
+        loadIdentityDefaults();
         bindEvents();
+        ["genSatuanPendidikan", "genKementerian", "genNamaGuru", "genTahunPelajaran", "genSemester", "genAlokasiWaktu"].forEach((id) => {
+          $(id).addEventListener("input", () => saveIdentityDefaults(getIdentityInputs()));
+          $(id).addEventListener("change", () => saveIdentityDefaults(getIdentityInputs()));
+        });
         populateTopicDropdown();
         updateAdminUI();
         updateConnectionUI();
