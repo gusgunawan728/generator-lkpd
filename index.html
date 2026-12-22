@@ -407,8 +407,11 @@
             <input id="promptKelas" type="text" value="Fase D / Kelas VII" placeholder="Fase D / Kelas VII" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-white text-slate-900 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300" />
           </div>
           <div>
-            <label for="promptMateri" class="block text-[11px] font-bold text-white mb-1">3. Materi / Topik *</label>
-            <input id="promptMateri" type="text" placeholder="Misal: Al-Marafiqul Madrasah" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-white text-slate-900 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300 rtl-auto" />
+            <label for="promptMateriSelect" class="block text-[11px] font-bold text-white mb-1">3. Materi / Topik (Dropdown) *</label>
+            <select id="promptMateriSelect" class="w-full px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white text-slate-900 border-0 focus:ring-2 focus:ring-amber-300 rtl-auto">
+              <option value="">-- Pilih Topik / Materi --</option>
+            </select>
+            <input id="promptMateri" type="text" placeholder="Ketik materi / topik sendiri..." class="hidden mt-1.5 w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-white text-slate-900 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300 rtl-auto" />
           </div>
         </div>
 
@@ -2666,10 +2669,48 @@
         }
       }
 
+      function populatePromptTopicDropdown(selectedValue = "") {
+        const sel = $("promptMateriSelect");
+        if (!sel) return;
+        const mapel = ($("promptMapel").value.trim() || $("topicMapel").value.trim());
+        const domain = detectSubjectDomain(mapel);
+        const builtIn = TOPICS_BY_DOMAIN[domain] || TOPICS_BY_DOMAIN.umum;
+
+        let html = `<option value="">-- Pilih Topik / Materi --</option>`;
+        if (webExtractedTopics.length) {
+          html += `<optgroup label="🌐 Topik dari Website (${escapeHtml(webExtractedTitle || "Sumber Web")})">`;
+          html += webExtractedTopics.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+          html += `</optgroup>`;
+        }
+        html += `<optgroup label="📚 Rekomendasi Topik (${escapeHtml(mapel || "Umum")})">`;
+        html += builtIn.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+        html += `</optgroup>`;
+        html += `<option value="__CUSTOM__">✍️ Ketik topik sendiri...</option>`;
+        sel.innerHTML = html;
+
+        if (selectedValue) {
+          const exists = [...sel.options].some((o) => o.value === selectedValue);
+          if (exists) {
+            sel.value = selectedValue;
+            $("promptMateri").classList.add("hidden");
+          } else {
+            sel.value = "__CUSTOM__";
+            $("promptMateri").value = selectedValue;
+            $("promptMateri").classList.remove("hidden");
+          }
+        }
+      }
+
+      function getPromptTopicValue() {
+        const sel = $("promptMateriSelect");
+        if (sel && sel.value && sel.value !== "__CUSTOM__") return sel.value.trim();
+        return $("promptMateri").value.trim() || getSelectedTopicValue();
+      }
+
       function buildManualPromptText() {
         const mapel = ($("promptMapel").value.trim() || $("topicMapel").value.trim() || "Mata Pelajaran");
         const kelas = ($("promptKelas").value.trim() || $("topicKelas").value || "Fase D / Kelas VII");
-        const materi = ($("promptMateri").value.trim() || getSelectedTopicValue() || "Topik Pembelajaran");
+        const materi = (getPromptTopicValue() || "Topik Pembelajaran");
         const cur = $("quickCurriculum").value;
         const curDesc = CURRICULUM_LABELS[cur]?.full || cur;
         const pgCount = getRequestedPgCount();
@@ -2775,7 +2816,7 @@
           const cur = $("quickCurriculum").value;
           const mapel = $("promptMapel").value.trim() || $("topicMapel").value.trim() || obj.mata_pelajaran || "Umum";
           const kelas = $("promptKelas").value.trim() || $("topicKelas").value || obj.fase_kelas || "Fase D / Kelas VII";
-          const fallbackTitle = $("promptMateri").value.trim() || getSelectedTopicValue() || obj.judul_lkpd || "LKPD Baru";
+          const fallbackTitle = getPromptTopicValue() || obj.judul_lkpd || "LKPD Baru";
 
           // Pastikan semua tipe soal yang ada di JSON ikut ditampilkan (tidak terpotong checkbox)
           const hasAny = {
@@ -2825,8 +2866,8 @@
         if (isPrompt) {
           if (!$("promptMapel").value.trim() && $("topicMapel").value.trim()) $("promptMapel").value = $("topicMapel").value.trim();
           if ($("topicKelas").value) $("promptKelas").value = $("topicKelas").value;
-          const tVal = getSelectedTopicValue();
-          if (!$("promptMateri").value.trim() && tVal) $("promptMateri").value = tVal;
+          const tVal = getSelectedTopicValue() || getPromptTopicValue();
+          populatePromptTopicDropdown(tVal);
           $("promptPreviewBox").value = buildManualPromptText();
         }
         const cls = (active) => `px-3 py-2 rounded-lg text-xs font-extrabold transition ${active ? "bg-white text-emerald-800 shadow-sm" : "text-emerald-50 hover:bg-white/10"}`;
@@ -4134,8 +4175,19 @@
         $("btnImportPromptJson").addEventListener("click", handleImportPromptJson);
         ["promptMapel", "promptKelas", "promptMateri"].forEach((id) => {
           $(id).addEventListener("input", () => {
+            if (id === "promptMapel") populatePromptTopicDropdown(getPromptTopicValue());
             $("promptPreviewBox").value = buildManualPromptText();
           });
+        });
+        $("promptMapel").addEventListener("change", () => {
+          populatePromptTopicDropdown(getPromptTopicValue());
+          $("promptPreviewBox").value = buildManualPromptText();
+        });
+        $("promptMateriSelect").addEventListener("change", () => {
+          const isCustom = $("promptMateriSelect").value === "__CUSTOM__";
+          $("promptMateri").classList.toggle("hidden", !isCustom);
+          if (isCustom) $("promptMateri").focus();
+          $("promptPreviewBox").value = buildManualPromptText();
         });
         $("topicForm").addEventListener("submit", handleTopicGenerate);
         $("webForm").addEventListener("submit", handleUrlGenerate);
@@ -4225,6 +4277,7 @@
         saveLocal();
         bindEvents();
         populateTopicDropdown();
+        populatePromptTopicDropdown();
         updateAdminUI();
         updateConnectionUI();
         renderList();
