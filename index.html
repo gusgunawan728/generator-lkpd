@@ -1760,8 +1760,9 @@
       }
 
       async function pushUpsertToSheets(item) {
+        if (!getGasUrl() || !isAdminActive() || !getAdminPinSession()) return;
         try {
-          const res = await gasPost("save", serializeForSheets(item));
+          const res = await gasPost("save", serializeForSheets(item), { pin: getAdminPinSession() });
           if (!res.success) showToast("Gagal sinkron Sheets: " + res.message, "warn");
         } catch (err) {
           showToast("Tersimpan lokal (Sheets offline).", "warn");
@@ -2392,7 +2393,12 @@
             saveLocal(); renderList(); updateStats();
             if (activePreviewId === id) { activePreviewId = null; $("previewSection").classList.add("hidden"); }
             showToast("LKPD dihapus.", "warn");
-            if (getGasUrl()) { try { await gasPost("delete", { id }); } catch {} }
+            if (getGasUrl() && isAdminActive() && getAdminPinSession()) {
+              try {
+                const res = await gasPost("delete", { id }, { pin: getAdminPinSession() });
+                if (!res.success) showToast("Terhapus lokal, gagal hapus di Sheets: " + res.message, "warn");
+              } catch {}
+            }
           }
         });
 
