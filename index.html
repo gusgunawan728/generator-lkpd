@@ -182,10 +182,13 @@
           </p>
         </div>
 
-        <!-- Tab Switcher Mode Generator (3 Mode) -->
+        <!-- Tab Switcher Mode Generator (4 Mode) -->
         <div class="inline-flex flex-wrap rounded-xl bg-black/20 p-1 border border-white/15 self-start lg:self-center shrink-0 gap-1">
           <button id="tabBtnTopic" type="button" class="px-3 py-2 rounded-lg text-xs font-extrabold transition bg-white text-emerald-800 shadow-sm">
             ✨ Isi 3 Kolom
+          </button>
+          <button id="tabBtnPrompt" type="button" class="px-3 py-2 rounded-lg text-xs font-bold transition text-emerald-50 hover:bg-white/10">
+            📋 Tanpa API
           </button>
           <button id="tabBtnUpload" type="button" class="px-3 py-2 rounded-lg text-xs font-bold transition text-emerald-50 hover:bg-white/10">
             📄 Upload Soal/Materi
@@ -391,6 +394,52 @@
           <p class="text-[11px] text-emerald-50/90 flex items-center">Pengambilan halaman web dilakukan lewat backend <strong>Google Apps Script</strong> agar bebas CORS. Pastikan <strong>Hubungkan Sheets</strong> sudah aktif.</p>
         </div>
       </form>
+
+      <!-- Tab 4: Tanpa API Key (Salin Prompt → Tempel Hasil JSON dari Gemini/ChatGPT/Claude Web) -->
+      <div id="promptPanel" class="hidden bg-white/10 backdrop-blur rounded-xl p-4 border border-white/20 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <div>
+            <label for="promptMapel" class="block text-[11px] font-bold text-white mb-1">1. Mata Pelajaran *</label>
+            <input id="promptMapel" list="mapelList" type="text" placeholder="Misal: Bahasa Arab, IPA, Matematika" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-white text-slate-900 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300" />
+          </div>
+          <div>
+            <label for="promptKelas" class="block text-[11px] font-bold text-white mb-1">2. Kelas / Fase *</label>
+            <input id="promptKelas" type="text" value="Fase D / Kelas VII" placeholder="Fase D / Kelas VII" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-white text-slate-900 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300" />
+          </div>
+          <div>
+            <label for="promptMateri" class="block text-[11px] font-bold text-white mb-1">3. Materi / Topik *</label>
+            <input id="promptMateri" type="text" placeholder="Misal: Al-Marafiqul Madrasah" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-white text-slate-900 placeholder:text-slate-400 border-0 focus:ring-2 focus:ring-amber-300 rtl-auto" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnCopyPrompt" type="button" class="inline-flex items-center gap-2 bg-amber-300 hover:bg-amber-200 text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl shadow transition">
+            <span>📋</span>
+            <span>Langkah 1: Salin Prompt</span>
+          </button>
+          <span class="text-[11px] text-emerald-50 font-semibold">Langkah 2: Buka AI gratis →</span>
+          <a href="https://gemini.google.com/app" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">Gemini ↗</a>
+          <a href="https://chatgpt.com/" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">ChatGPT ↗</a>
+          <a href="https://claude.ai/" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">Claude ↗</a>
+        </div>
+
+        <details class="rounded-lg bg-black/15 border border-white/15 px-3 py-2">
+          <summary class="cursor-pointer text-[11px] font-bold text-amber-200 select-none">Lihat isi prompt yang disalin</summary>
+          <textarea id="promptPreviewBox" readonly rows="5" class="mt-2 w-full rounded-lg bg-white/95 text-slate-800 p-2.5 text-[11px] font-mono border-0 focus:outline-none"></textarea>
+        </details>
+
+        <div class="space-y-2">
+          <label for="pasteJsonInput" class="block text-xs font-bold text-white">Langkah 3: Tempel Balasan JSON dari Gemini / ChatGPT / Claude di sini</label>
+          <textarea id="pasteJsonInput" rows="5" placeholder='Tempel seluruh balasan JSON di sini (boleh termasuk tanda ```json ... ```)' class="w-full rounded-xl bg-white text-slate-900 placeholder:text-slate-400 p-3 text-xs font-mono border-0 focus:ring-2 focus:ring-amber-300"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[11px] text-emerald-50/90">Gratis selamanya • <strong>Tanpa API Key</strong> • Otomatis simpan ke Google Sheets (jika terhubung) &amp; siap ekspor <strong>.docx</strong>.</p>
+            <button id="btnImportPromptJson" type="button" class="inline-flex items-center gap-2 bg-white hover:bg-emerald-50 text-emerald-800 font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow transition">
+              <span>✨</span>
+              <span>Ubah Jadi LKPD &amp; Pratinjau</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       <div id="uploadStatus" class="hidden rounded-xl bg-black/25 border border-white/20 px-4 py-2.5 text-xs sm:text-sm font-medium text-white"></div>
     </section>
@@ -2617,15 +2666,172 @@
         }
       }
 
+      function buildManualPromptText() {
+        const mapel = ($("promptMapel").value.trim() || $("topicMapel").value.trim() || "Mata Pelajaran");
+        const kelas = ($("promptKelas").value.trim() || $("topicKelas").value || "Fase D / Kelas VII");
+        const materi = ($("promptMateri").value.trim() || getSelectedTopicValue() || "Topik Pembelajaran");
+        const cur = $("quickCurriculum").value;
+        const curDesc = CURRICULUM_LABELS[cur]?.full || cur;
+        const pgCount = getRequestedPgCount();
+        const types = getSelectedQuestionTypes();
+
+        const targets = [];
+        if (types.pg) targets.push(`pilihan_ganda: ${pgCount} soal`);
+        else targets.push("pilihan_ganda: []");
+        if (types.pg_kompleks) targets.push("pg_kompleks: 3 soal (jawaban lebih dari satu)");
+        else targets.push("pg_kompleks: []");
+        if (types.benar_salah) targets.push("benar_salah: 4 pernyataan Benar/Salah");
+        else targets.push("benar_salah: []");
+        if (types.isian) targets.push("isian: 4 soal isian singkat");
+        else targets.push("isian: []");
+        if (types.menjodohkan) targets.push("menjodohkan: 4 pasangan");
+        else targets.push("menjodohkan: []");
+        if (types.esai) targets.push("uraian: 3 soal esai HOTS + esai_kunci lengkap");
+        else targets.push('uraian: "" dan esai_kunci: ""');
+
+        return [
+          `Anda adalah guru ahli dan penyusun LKPD profesional untuk semua jenjang dan mata pelajaran di Indonesia.`,
+          `Buatkan 1 set LKPD lengkap, faktual, dan sesuai pola soal buku paket (Ayo Berlatih / Uji Kompetensi / Tadribat) untuk:`,
+          `- Mata Pelajaran: ${mapel}`,
+          `- Kelas / Fase: ${kelas}`,
+          `- Materi / Topik: ${materi}`,
+          `- Kurikulum: ${curDesc}`,
+          ``,
+          `Target jumlah soal:`,
+          `- kosakata: 5 item konsep inti`,
+          ...targets.map((t) => `- ${t}`),
+          ``,
+          `ATURAN WAJIB:`,
+          `1. DILARANG membuat soal meta/generik seperti "Apa tujuan mempelajari materi ini?".`,
+          `2. Susun soal berjenjang C1–C4 sesuai Indikator Capaian Pembelajaran (IKTP) dan isi field "indikator" pada setiap soal PG, PG Kompleks, dan Benar/Salah.`,
+          `3. Bahasa Arab/PAI: pakai teks Arab berharakat + terjemahan. Matematika/Fisika/Kimia: soal hitungan nyata + langkah penyelesaian di "pembahasan".`,
+          `4. Balas HANYA dengan 1 blok JSON valid tanpa teks tambahan di luar JSON, mengikuti skema persis:`,
+          `{`,
+          `  "judul_lkpd": "${materi}",`,
+          `  "mata_pelajaran": "${mapel}",`,
+          `  "fase_kelas": "${kelas}",`,
+          `  "cp_tp": "Capaian & Tujuan Pembelajaran sesuai kurikulum",`,
+          `  "kosakata": [{"istilah": "Konsep", "arti": "Arti singkat"}],`,
+          `  "pilihan_ganda": [{"pertanyaan": "...", "opsi": ["A","B","C","D"], "kunci": "A", "indikator": "C2 - ...", "pembahasan": "...", "emoji": "📘"}],`,
+          `  "pg_kompleks": [{"pertanyaan": "...", "opsi": ["A","B","C","D"], "kunci": ["A","C"], "indikator": "C3 - ...", "pembahasan": "..."}],`,
+          `  "benar_salah": [{"pernyataan": "...", "kunci": "Benar", "indikator": "C2 - ...", "pembahasan": "..."}],`,
+          `  "isian": [{"soal": "... ___", "jawaban": "..."}],`,
+          `  "menjodohkan": [{"kiri": "...", "kanan": "..."}],`,
+          `  "uraian": "1. ...\\n2. ...\\n3. ...",`,
+          `  "esai_kunci": "1. ...\\n2. ...\\n3. ...",`,
+          `  "refleksi": "Pertanyaan refleksi peserta didik",`,
+          `  "catatan_footer": "1 kalimat motivasi sesuai nilai kurikulum"`,
+          `}`
+        ].join("\n");
+      }
+
+      async function handleCopyPrompt() {
+        const promptText = buildManualPromptText();
+        $("promptPreviewBox").value = promptText;
+        try {
+          await navigator.clipboard.writeText(promptText);
+          showToast("✅ Prompt disalin! Tempel di Gemini / ChatGPT / Claude Web.", "success");
+        } catch {
+          $("promptPreviewBox").parentElement.open = true;
+          $("promptPreviewBox").select();
+          document.execCommand("copy");
+          showToast("Prompt dipilih — tekan Ctrl+C jika belum tersalin.", "warn");
+        }
+      }
+
+      function parseSmartJson(raw) {
+        let s = String(raw || "")
+          .replace(/<think>[\s\S]*?<\/think>/gi, "")
+          .replace(/```json|```/gi, "")
+          .trim();
+        const a = s.indexOf("{");
+        const b = s.lastIndexOf("}");
+        if (a < 0 || b < a) {
+          throw new Error("Tidak ditemukan format JSON ({ ... }). Pastikan Anda menyalin seluruh balasan JSON dari AI.");
+        }
+        const slice = s.slice(a, b + 1);
+        try {
+          return JSON.parse(slice);
+        } catch (err1) {
+          const repaired = slice
+            .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, " ")
+            .replace(/,\s*([}\]])/g, "$1")
+            .replace(/\}\s*\{/g, "},{");
+          return JSON.parse(repaired);
+        }
+      }
+
+      async function handleImportPromptJson() {
+        const raw = $("pasteJsonInput").value.trim();
+        const statusEl = $("uploadStatus");
+        if (!raw) {
+          showToast("Tempel dulu balasan JSON dari Gemini / ChatGPT / Claude.", "warn");
+          $("pasteJsonInput").focus();
+          return;
+        }
+        statusEl.classList.remove("hidden");
+        try {
+          const obj = parseSmartJson(raw);
+          const cur = $("quickCurriculum").value;
+          const mapel = $("promptMapel").value.trim() || $("topicMapel").value.trim() || obj.mata_pelajaran || "Umum";
+          const kelas = $("promptKelas").value.trim() || $("topicKelas").value || obj.fase_kelas || "Fase D / Kelas VII";
+          const fallbackTitle = $("promptMateri").value.trim() || getSelectedTopicValue() || obj.judul_lkpd || "LKPD Baru";
+
+          // Pastikan semua tipe soal yang ada di JSON ikut ditampilkan (tidak terpotong checkbox)
+          const hasAny = {
+            pg: Array.isArray(obj.pilihan_ganda) && obj.pilihan_ganda.length > 0,
+            pg_kompleks: Array.isArray(obj.pg_kompleks) && obj.pg_kompleks.length > 0,
+            benar_salah: Array.isArray(obj.benar_salah) && obj.benar_salah.length > 0,
+            isian: Array.isArray(obj.isian) && obj.isian.length > 0,
+            menjodohkan: Array.isArray(obj.menjodohkan) && obj.menjodohkan.length > 0,
+            esai: Boolean(obj.uraian && String(obj.uraian).trim())
+          };
+
+          const newItem = mapAiToItem(obj, {
+            kurikulum: cur,
+            mapel,
+            kelas,
+            fallbackTitle,
+            sumber_dokumen: "Mode Tanpa API (Prompt AI)",
+            jenis_soal: hasAny
+          });
+
+          lkpdList.unshift(newItem);
+          saveLocal();
+          renderList();
+          openPreview(newItem.id, true);
+          $("pasteJsonInput").value = "";
+          statusEl.textContent = `✅ Berhasil mengubah JSON menjadi LKPD "${newItem.judul_lkpd}" (${newItem.pg.length} PG). Siap diunduh ke .docx!`;
+          showToast(`LKPD "${newItem.judul_lkpd}" berhasil dibuat tanpa API Key!`, "success");
+
+          if (getGasUrl()) {
+            await pushUpsertToSheets(newItem);
+          }
+        } catch (err) {
+          statusEl.textContent = `❌ JSON tidak valid: ${err.message}`;
+          showToast("Format JSON belum valid. Salin ulang dari awal '{' sampai akhir '}'.", "error");
+        }
+      }
+
       function switchHeroTab(mode) {
         const isTopic = mode === "topic";
+        const isPrompt = mode === "prompt";
         const isUpload = mode === "upload";
         const isWeb = mode === "web";
         $("topicForm").classList.toggle("hidden", !isTopic);
+        $("promptPanel").classList.toggle("hidden", !isPrompt);
         $("uploadPanel").classList.toggle("hidden", !isUpload);
         $("webForm").classList.toggle("hidden", !isWeb);
+        if (isPrompt) {
+          if (!$("promptMapel").value.trim() && $("topicMapel").value.trim()) $("promptMapel").value = $("topicMapel").value.trim();
+          if ($("topicKelas").value) $("promptKelas").value = $("topicKelas").value;
+          const tVal = getSelectedTopicValue();
+          if (!$("promptMateri").value.trim() && tVal) $("promptMateri").value = tVal;
+          $("promptPreviewBox").value = buildManualPromptText();
+        }
         const cls = (active) => `px-3 py-2 rounded-lg text-xs font-extrabold transition ${active ? "bg-white text-emerald-800 shadow-sm" : "text-emerald-50 hover:bg-white/10"}`;
         $("tabBtnTopic").className = cls(isTopic);
+        $("tabBtnPrompt").className = cls(isPrompt);
         $("tabBtnUpload").className = cls(isUpload);
         $("tabBtnWeb").className = cls(isWeb);
       }
@@ -3921,8 +4127,16 @@
         });
 
         $("tabBtnTopic").addEventListener("click", () => switchHeroTab("topic"));
+        $("tabBtnPrompt").addEventListener("click", () => switchHeroTab("prompt"));
         $("tabBtnUpload").addEventListener("click", () => switchHeroTab("upload"));
         $("tabBtnWeb").addEventListener("click", () => switchHeroTab("web"));
+        $("btnCopyPrompt").addEventListener("click", handleCopyPrompt);
+        $("btnImportPromptJson").addEventListener("click", handleImportPromptJson);
+        ["promptMapel", "promptKelas", "promptMateri"].forEach((id) => {
+          $(id).addEventListener("input", () => {
+            $("promptPreviewBox").value = buildManualPromptText();
+          });
+        });
         $("topicForm").addEventListener("submit", handleTopicGenerate);
         $("webForm").addEventListener("submit", handleUrlGenerate);
         $("btnFetchWebTopics").addEventListener("click", handleFetchWebTopics);
