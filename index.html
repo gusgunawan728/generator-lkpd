@@ -9,7 +9,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Library Ekstraksi DOCX & PDF di Browser -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -68,29 +68,75 @@
     .rtl-auto {
       unicode-bidi: plaintext;
     }
+    .arabic-text {
+      font-family: 'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+      line-height: 1.95;
+      letter-spacing: 0;
+    }
+    .bidi-rtl {
+      direction: rtl;
+      text-align: right;
+      unicode-bidi: isolate;
+    }
+    .bidi-ltr {
+      direction: ltr;
+      text-align: left;
+      unicode-bidi: isolate;
+    }
+    .bidi-isolate {
+      unicode-bidi: isolate;
+    }
     .lkpd-sheet {
       background: #f8fafc;
       border: 2px solid #cbd5e1;
       border-radius: 18px;
       padding: 18px;
       color: #1e293b;
+      width: 100%;
+      max-width: 210mm;
+      margin-left: auto;
+      margin-right: auto;
+      box-sizing: border-box;
+    }
+    .lkpd-q-item {
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
     @media print {
       .no-print { display: none !important; }
-      body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
-      #appShell { display: block !important; }
-      #mainContent { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+      #appShell { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      #mainContent { max-width: none !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
       #previewSection {
         display: block !important;
+        width: 100% !important;
+        max-width: none !important;
         border: none !important;
         box-shadow: none !important;
         padding: 0 !important;
         margin: 0 !important;
       }
+      #previewContent {
+        width: 100% !important;
+        overflow: visible !important;
+      }
       .lkpd-sheet {
         border: none !important;
+        border-radius: 0 !important;
         background: #ffffff !important;
-        padding: 4px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+      }
+      .lkpd-q-item {
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
       * {
         -webkit-print-color-adjust: exact !important;
@@ -1167,7 +1213,22 @@
       const escapeHtml = (str) => String(str == null ? "" : str)
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-      const hasArabic = (text) => /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(String(text || ""));
+      const hasArabic = (text) => /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(String(text || ""));
+      const isMostlyArabic = (text) => {
+        const s = String(text || "");
+        const ar = (s.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g) || []).length;
+        const lat = (s.match(/[A-Za-z]/g) || []).length;
+        return ar > 0 && ar >= lat;
+      };
+      const isArabicLkpd = (item) => /arab|العربية|الْعَرَبِي/i.test(String(item?.mata_pelajaran || "")) || hasArabic(item?.judul_lkpd);
+      const ARABIC_OPT_LETTERS = ["أ", "ب", "ج", "د", "هـ"];
+      const optLetterLabel = (oi, useArabic) => useArabic ? (ARABIC_OPT_LETTERS[oi] || String.fromCharCode(65 + oi)) : String.fromCharCode(97 + oi);
+      const optKeyDisplay = (k, useArabic) => {
+        const upper = String(k || "A").toUpperCase();
+        const idx = upper.charCodeAt(0) - 65;
+        if (useArabic && idx >= 0 && idx < ARABIC_OPT_LETTERS.length) return ARABIC_OPT_LETTERS[idx];
+        return upper;
+      };
 
       function safeJsonParse(raw, fallback) {
         if (Array.isArray(raw)) return raw;
@@ -1992,7 +2053,7 @@
       }
 
       // ======================================================================
-      // PRATINJAU BERWARNA 2 KOLOM (SISWA / GURU)
+      // PRATINJAU A4 1 KOLOM PENUH (MENDUKUNG RTL BAHASA ARAB & LTR)
       // ======================================================================
       function deterministicShuffle(arr, seedStr) {
         const copy = [...arr];
@@ -2006,43 +2067,175 @@
         return copy;
       }
 
-      function buildMatchingView(item, isGuru) {
+      function buildMatchingView(item, isGuru, useArabicLabels = false) {
         const pairs = (item.menjodohkan || []).filter((p) => p.kiri || p.kanan);
         if (!pairs.length) return [];
         const rights = pairs.map((p, idx) => ({ text: p.kanan, origIdx: idx }));
         const shuffled = isGuru ? rights : deterministicShuffle(rights, item.id || item.judul_lkpd);
         return pairs.map((p, i) => ({
-          no: i + 1, kiri: p.kiri, kananLetter: String.fromCharCode(97 + i), kananText: shuffled[i]?.text || ""
+          no: i + 1,
+          kiri: p.kiri,
+          kananLetter: optLetterLabel(i, useArabicLabels),
+          kananText: shuffled[i]?.text || ""
         }));
       }
 
       function renderPreview(item) {
         const isGuru = previewMode === "guru";
+        const isArLkpd = isArabicLkpd(item);
         const cur = CURRICULUM_LABELS[item.kurikulum] || CURRICULUM_LABELS.KBC;
         const nl2br = (t) => escapeHtml(t || "").replace(/\n/g, "<br/>");
+        const textCls = (t, forceAr = false) => (forceAr || isMostlyArabic(t)) ? "bidi-rtl arabic-text" : (hasArabic(t) ? "rtl-auto arabic-text" : "bidi-ltr");
+        const dirAttr = (t, forceAr = false) => (forceAr || isMostlyArabic(t)) ? 'dir="rtl"' : (hasArabic(t) ? 'dir="auto"' : 'dir="ltr"');
+
         const vocabHtml = (item.kosakata || []).length
-          ? `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">${item.kosakata.map((k) => `<div class="bg-white border border-dashed border-violet-300 rounded-xl p-2 text-center shadow-xs"><div class="font-extrabold text-slate-900 ${hasArabic(k.istilah) ? "text-lg" : "text-xs"} rtl-auto">${escapeHtml(k.istilah)}</div><div class="text-[11px] text-slate-600 mt-0.5 rtl-auto">${escapeHtml(k.arti || "")}</div></div>`).join("")}</div>`
+          ? `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2" ${isArLkpd ? 'dir="rtl"' : ""}>${item.kosakata.map((k) => {
+              const kAr = hasArabic(k.istilah);
+              return `<div class="lkpd-q-item bg-white border border-dashed border-violet-300 rounded-xl p-2 text-center shadow-xs">
+                <div class="font-extrabold text-slate-900 ${kAr ? "text-xl arabic-text bidi-rtl" : "text-xs bidi-ltr"}" ${kAr ? 'dir="rtl"' : 'dir="ltr"'}>${escapeHtml(k.istilah)}</div>
+                <div class="text-[11px] text-slate-600 mt-0.5 ${textCls(k.arti || "")}" ${dirAttr(k.arti || "")}>${escapeHtml(k.arti || "")}</div>
+              </div>`;
+            }).join("")}</div>`
           : "";
+
         const pgHtml = (item.pg || []).map((q, idx) => {
           const k = String(q.kunci || "A").toUpperCase();
-          return `<div class="rounded-xl bg-sky-50/50 border border-sky-100 p-2.5 space-y-1">
-            <div class="flex items-start gap-2"><span class="w-6 h-6 rounded-md bg-sky-100 text-sky-900 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span><div class="text-xs sm:text-[13px] font-semibold text-slate-900 flex-1 rtl-auto">${escapeHtml(q.emoji || "📘")} ${escapeHtml(q.pertanyaan)}</div></div>
-            <div class="pl-8 space-y-0.5">${(q.opsi || []).slice(0, 4).map((o, oi) => { const l = String.fromCharCode(65 + oi); const hit = isGuru && l === k; return `<div class="text-xs px-2 py-0.5 rounded rtl-auto ${hit ? "bg-emerald-100 text-emerald-900 font-bold border border-emerald-300" : "text-slate-700"}">${l.toLowerCase()}. ${escapeHtml(o)} ${hit ? "✓" : ""}</div>`; }).join("")}</div>
-            ${isGuru ? `<div class="ml-8 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] text-emerald-900 rtl-auto">${q.indikator ? `<div class="text-[10px] font-bold text-violet-700">Indikator: ${escapeHtml(q.indikator)}</div>` : ""}<strong>Kunci: ${k}</strong>${q.pembahasan ? ` — ${escapeHtml(q.pembahasan)}` : ""}</div>` : ""}
+          const qAr = isMostlyArabic(q.pertanyaan) || (isArLkpd && hasArabic(q.pertanyaan));
+          const opts = (q.opsi || []).slice(0, 4);
+          const optAr = qAr || opts.some((o) => isMostlyArabic(o));
+          const keyDisp = optAr ? `${optKeyDisplay(k, true)} (${k})` : k;
+          return `<div class="lkpd-q-item rounded-xl bg-sky-50/50 border border-sky-200 p-3 space-y-1.5 w-full" ${qAr ? 'dir="rtl"' : 'dir="ltr"'}>
+            <div class="flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-md bg-sky-100 text-sky-900 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5" dir="ltr">${idx + 1}</span>
+              <div class="flex-1 font-semibold text-slate-900 ${qAr ? "text-lg arabic-text text-right" : "text-xs sm:text-[13px] text-left"}" ${qAr ? 'dir="rtl"' : (hasArabic(q.pertanyaan) ? 'dir="auto"' : 'dir="ltr"')}>
+                ${q.emoji && !qAr ? `<span class="mr-1">${escapeHtml(q.emoji)}</span>` : ""}${escapeHtml(q.pertanyaan)}
+              </div>
+            </div>
+            <div class="${qAr ? "pr-8" : "pl-8"} space-y-1">
+              ${opts.map((o, oi) => {
+                const l = String.fromCharCode(65 + oi);
+                const lbl = optLetterLabel(oi, optAr);
+                const hit = isGuru && l === k;
+                const oRtl = optAr && hasArabic(o);
+                return `<div class="flex items-start gap-1.5 px-2.5 py-1 rounded ${hit ? "bg-emerald-100 text-emerald-900 font-bold border border-emerald-300" : "text-slate-700"}" ${oRtl ? 'dir="rtl"' : 'dir="ltr"'}>
+                  <span class="font-bold shrink-0 ${oRtl ? "arabic-text text-base" : "text-xs"}">${lbl}.</span>
+                  <span class="flex-1 ${oRtl ? "arabic-text text-base text-right" : "text-xs text-left"} ${hasArabic(o) && !oRtl ? "arabic-text text-[15px]" : ""}">${escapeHtml(o)}${hit ? ' <span class="bidi-isolate font-bold text-emerald-700">✓</span>' : ""}</span>
+                </div>`;
+              }).join("")}
+            </div>
+            ${isGuru ? `<div class="${qAr ? "mr-8" : "ml-8"} rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 text-[11px] text-emerald-900 bidi-ltr" dir="ltr">
+              ${q.indikator ? `<div class="text-[10px] font-bold text-violet-700">Indikator: ${escapeHtml(q.indikator)}</div>` : ""}
+              <strong>Kunci: ${escapeHtml(keyDisp)}</strong>${q.pembahasan ? ` — <span class="${hasArabic(q.pembahasan) ? "arabic-text text-[14px]" : ""}" dir="auto">${escapeHtml(q.pembahasan)}</span>` : ""}
+            </div>` : ""}
           </div>`;
         }).join("") || `<p class="text-xs text-slate-400 italic">Belum ada soal PG.</p>`;
 
-        const pgkHtml = (item.pg_kompleks || []).length ? `<div class="rounded-2xl border-2 border-indigo-400 bg-white p-3 space-y-2"><div class="bg-indigo-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg">PG Kompleks (Jawaban &gt;1)</div>${item.pg_kompleks.map((q, i) => { const ks = new Set((Array.isArray(q.kunci) ? q.kunci : [q.kunci]).map((x) => String(x || "").toUpperCase())); return `<div class="text-xs space-y-1 p-2 bg-indigo-50/40 rounded-lg rtl-auto"><div class="font-bold">${i+1}. ${escapeHtml(q.pertanyaan)}</div>${(q.opsi||[]).slice(0,4).map((o,oi)=>{const l=String.fromCharCode(65+oi);const hit=isGuru&&ks.has(l);return `<div class="${hit?"text-emerald-800 font-bold":""}">${hit?"☑":"☐"} ${l.toLowerCase()}. ${escapeHtml(o)}</div>`;}).join("")}${isGuru?`<div class="text-[10px] text-emerald-800 font-bold">Kunci: ${[...ks].join(", ")} ${q.pembahasan?"— "+escapeHtml(q.pembahasan):""}</div>`:""}</div>`; }).join("")}</div>` : "";
+        const pgkHtml = (item.pg_kompleks || []).length ? `<div class="rounded-2xl border-2 border-indigo-400 bg-white p-3.5 space-y-2.5 w-full">
+          <div class="bg-indigo-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg" dir="ltr">Pilihan Ganda Kompleks (Jawaban Lebih dari Satu)</div>
+          <div class="text-[11px] font-semibold text-indigo-800" dir="ltr">Berilah tanda centang (✓) pada semua jawaban yang benar!</div>
+          <div class="space-y-2">
+            ${item.pg_kompleks.map((q, i) => {
+              const ks = new Set((Array.isArray(q.kunci) ? q.kunci : [q.kunci]).map((x) => String(x || "").toUpperCase()));
+              const qAr = isMostlyArabic(q.pertanyaan) || (isArLkpd && hasArabic(q.pertanyaan));
+              const opts = (q.opsi || []).slice(0, 4);
+              const optAr = qAr || opts.some((o) => isMostlyArabic(o));
+              return `<div class="lkpd-q-item text-xs space-y-1.5 p-2.5 bg-indigo-50/40 border border-indigo-100 rounded-xl" ${qAr ? 'dir="rtl"' : 'dir="ltr"'}>
+                <div class="font-bold flex items-start gap-2">
+                  <span class="shrink-0" dir="ltr">${i + 1}.</span>
+                  <span class="flex-1 ${qAr ? "arabic-text text-lg text-right" : "text-xs sm:text-[13px] text-left"}">${escapeHtml(q.pertanyaan)}</span>
+                </div>
+                <div class="${qAr ? "pr-6" : "pl-6"} space-y-1">
+                  ${opts.map((o, oi) => {
+                    const l = String.fromCharCode(65 + oi);
+                    const lbl = optLetterLabel(oi, optAr);
+                    const hit = isGuru && ks.has(l);
+                    const oRtl = optAr && hasArabic(o);
+                    return `<div class="flex items-start gap-1.5 px-2 py-0.5 rounded ${hit ? "bg-emerald-100 text-emerald-900 font-bold border border-emerald-300" : "text-slate-700"}" ${oRtl ? 'dir="rtl"' : 'dir="ltr"'}>
+                      <span class="shrink-0">${hit ? "☑" : "☐"}</span>
+                      <span class="font-bold shrink-0 ${oRtl ? "arabic-text text-base" : "text-xs"}">${lbl}.</span>
+                      <span class="flex-1 ${oRtl ? "arabic-text text-base text-right" : "text-xs text-left"}">${escapeHtml(o)}</span>
+                    </div>`;
+                  }).join("")}
+                </div>
+                ${isGuru ? `<div class="${qAr ? "mr-6" : "ml-6"} text-[11px] text-emerald-800 font-bold bidi-ltr" dir="ltr">Kunci: ${[...ks].map((x) => optAr ? `${optKeyDisplay(x, true)} (${x})` : x).join(", ")}${q.pembahasan ? ` — <span class="font-normal ${hasArabic(q.pembahasan) ? "arabic-text text-[14px]" : ""}" dir="auto">${escapeHtml(q.pembahasan)}</span>` : ""}</div>` : ""}
+              </div>`;
+            }).join("")}
+          </div>
+        </div>` : "";
 
-        const bsHtml = (item.benar_salah || []).length ? `<div class="rounded-2xl border-2 border-teal-400 bg-white p-3 space-y-2"><div class="bg-teal-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg">Benar / Salah</div><table class="w-full border-collapse text-xs"><thead><tr><th class="bg-teal-600 text-white p-1 border w-7">No</th><th class="bg-teal-600 text-white p-1 border text-left">Pernyataan</th><th class="bg-teal-700 text-white p-1 border w-9">B</th><th class="bg-teal-700 text-white p-1 border w-9">S</th></tr></thead><tbody>${item.benar_salah.map((b,i)=>{const ok=/^b/i.test(b.kunci||"Benar");return `<tr><td class="border p-1 text-center font-bold">${i+1}</td><td class="border p-1 rtl-auto">${escapeHtml(b.pernyataan)}${isGuru&&b.indikator?`<div class="text-[10px] text-violet-700 font-semibold">${escapeHtml(b.indikator)}</div>`:""}</td><td class="border p-1 text-center ${isGuru&&ok?"bg-emerald-100 text-emerald-800 font-bold":""}">${isGuru&&ok?"✓":"☐"}</td><td class="border p-1 text-center ${isGuru&&!ok?"bg-rose-100 text-rose-800 font-bold":""}">${isGuru&&!ok?"✓":"☐"}</td></tr>`;}).join("")}</tbody></table></div>` : "";
+        const bsAnyAr = isArLkpd || (item.benar_salah || []).some((b) => isMostlyArabic(b.pernyataan));
+        const bsHtml = (item.benar_salah || []).length ? `<div class="rounded-2xl border-2 border-teal-400 bg-white p-3.5 space-y-2.5 w-full">
+          <div class="bg-teal-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg" dir="ltr">Benar / Salah</div>
+          <table class="w-full border-collapse text-xs" ${bsAnyAr ? 'dir="rtl"' : 'dir="ltr"'}>
+            <thead>
+              <tr>
+                <th class="bg-teal-600 text-white p-1.5 border w-10 text-center">${bsAnyAr ? "الرقم / No" : "No"}</th>
+                <th class="bg-teal-600 text-white p-1.5 border ${bsAnyAr ? "text-right" : "text-left"}">${bsAnyAr ? "العبارة / Pernyataan" : "Pernyataan"}</th>
+                <th class="bg-teal-700 text-white p-1.5 border w-12 text-center">${bsAnyAr ? "ص / B" : "B"}</th>
+                <th class="bg-teal-700 text-white p-1.5 border w-12 text-center">${bsAnyAr ? "خ / S" : "S"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${item.benar_salah.map((b, i) => {
+                const ok = /^b/i.test(b.kunci || "Benar");
+                const bAr = isMostlyArabic(b.pernyataan) || (isArLkpd && hasArabic(b.pernyataan));
+                return `<tr class="lkpd-q-item">
+                  <td class="border p-1.5 text-center font-bold" dir="ltr">${i + 1}</td>
+                  <td class="border p-2 ${bAr ? "text-right arabic-text text-base" : "text-left"}" ${bAr ? 'dir="rtl"' : 'dir="auto"'}>${escapeHtml(b.pernyataan)}${isGuru && b.indikator ? `<div class="text-[10px] text-violet-700 font-semibold bidi-ltr mt-0.5" dir="ltr">${escapeHtml(b.indikator)}</div>` : ""}</td>
+                  <td class="border p-1.5 text-center ${isGuru && ok ? "bg-emerald-100 text-emerald-800 font-bold" : ""}">${isGuru && ok ? "✓" : "☐"}</td>
+                  <td class="border p-1.5 text-center ${isGuru && !ok ? "bg-rose-100 text-rose-800 font-bold" : ""}">${isGuru && !ok ? "✓" : "☐"}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>` : "";
 
-        const isianHtml = (item.isian || []).length ? `<div class="rounded-2xl border-2 border-emerald-400 bg-white p-3 space-y-2"><div class="bg-emerald-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg">Isian Singkat</div>${item.isian.map((s,i)=>`<div class="text-xs rtl-auto"><strong>${i+1}.</strong> ${escapeHtml(s.soal)}${isGuru&&s.jawaban?` <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold">${escapeHtml(s.jawaban)}</span>`:""}</div>`).join("")}</div>` : "";
+        const isianHtml = (item.isian || []).length ? `<div class="rounded-2xl border-2 border-emerald-400 bg-white p-3.5 space-y-2.5 w-full">
+          <div class="bg-emerald-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg" dir="ltr">Isian Singkat</div>
+          <div class="space-y-2">
+            ${item.isian.map((s, i) => {
+              const sAr = isMostlyArabic(s.soal) || (isArLkpd && hasArabic(s.soal));
+              return `<div class="lkpd-q-item flex items-start gap-2 rounded-lg bg-emerald-50/40 border border-emerald-100 p-2" ${sAr ? 'dir="rtl"' : 'dir="ltr"'}>
+                <strong class="text-emerald-700 shrink-0" dir="ltr">${i + 1}.</strong>
+                <div class="flex-1 ${sAr ? "arabic-text text-base text-right" : "text-xs text-left"}">${escapeHtml(s.soal)}${isGuru && s.jawaban ? ` <span class="inline-block mx-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold ${hasArabic(s.jawaban) ? "arabic-text text-base" : "text-xs"}">${escapeHtml(s.jawaban)}</span>` : ""}</div>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>` : "";
 
-        const matchRows = buildMatchingView(item, isGuru);
-        const matchHtml = matchRows.length ? `<div class="rounded-2xl border-2 border-orange-400 bg-orange-50/70 p-3 space-y-2"><div class="bg-orange-500 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg">Menjodohkan</div><table class="w-full border-collapse text-xs"><thead><tr><th class="bg-blue-600 text-white p-1 border w-7">No</th><th class="bg-blue-600 text-white p-1 border text-left">Pernyataan</th><th class="bg-pink-600 text-white p-1 border text-left">Pasangan</th></tr></thead><tbody>${matchRows.map((r)=>`<tr><td class="border p-1 bg-white text-center font-bold">${r.no}</td><td class="border p-1 bg-white rtl-auto">${escapeHtml(r.kiri)}</td><td class="border p-1 bg-pink-50 rtl-auto"><strong>${r.kananLetter}.</strong> ${escapeHtml(r.kananText)} ${isGuru?`<span class="text-[10px] font-bold text-emerald-700">(${r.no}→${r.kananLetter})</span>`:""}</td></tr>`).join("")}</tbody></table></div>` : "";
+        const matchAnyAr = isArLkpd || (item.menjodohkan || []).some((m) => isMostlyArabic(m.kiri) || isMostlyArabic(m.kanan));
+        const matchRows = buildMatchingView(item, isGuru, matchAnyAr);
+        const matchHtml = matchRows.length ? `<div class="rounded-2xl border-2 border-orange-400 bg-orange-50/70 p-3.5 space-y-2.5 w-full">
+          <div class="bg-orange-500 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg" dir="ltr">Menjodohkan</div>
+          <table class="w-full border-collapse text-xs" ${matchAnyAr ? 'dir="rtl"' : 'dir="ltr"'}>
+            <thead>
+              <tr>
+                <th class="bg-blue-600 text-white p-1.5 border w-10 text-center">No</th>
+                <th class="bg-blue-600 text-white p-1.5 border ${matchAnyAr ? "text-right" : "text-left"}">${matchAnyAr ? "السؤال / Pernyataan" : "Pernyataan"}</th>
+                <th class="bg-pink-600 text-white p-1.5 border ${matchAnyAr ? "text-right" : "text-left"}">${matchAnyAr ? "الإجابة / Pasangan" : "Pasangan"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${matchRows.map((r) => {
+                const lAr = isMostlyArabic(r.kiri) || (isArLkpd && hasArabic(r.kiri));
+                const rAr = isMostlyArabic(r.kananText) || (isArLkpd && hasArabic(r.kananText));
+                return `<tr class="lkpd-q-item">
+                  <td class="border p-1.5 bg-white text-center font-bold" dir="ltr">${r.no}</td>
+                  <td class="border p-2 bg-white ${lAr ? "text-right arabic-text text-base" : "text-left"}" ${lAr ? 'dir="rtl"' : 'dir="auto"'}>${escapeHtml(r.kiri)}</td>
+                  <td class="border p-2 bg-pink-50 ${rAr ? "text-right arabic-text text-base" : "text-left"}" ${rAr ? 'dir="rtl"' : 'dir="auto"'}><strong>${r.kananLetter}.</strong> ${escapeHtml(r.kananText)} ${isGuru ? `<span class="bidi-isolate text-[10px] font-bold text-emerald-700" dir="ltr">(${r.no}→${r.kananLetter})</span>` : ""}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>` : "";
+
+        const renderLinesHtml = (text) => String(text || "").split(/\r?\n/).filter((l) => l.trim()).map((ln) => {
+          const lnAr = isMostlyArabic(ln) || (isArLkpd && hasArabic(ln));
+          return `<div class="${lnAr ? "bidi-rtl arabic-text text-base text-right" : "bidi-ltr text-xs text-left"}" ${lnAr ? 'dir="rtl"' : (hasArabic(ln) ? 'dir="auto"' : 'dir="ltr"')}>${escapeHtml(ln)}</div>`;
+        }).join("");
 
         $("previewContent").innerHTML = `
-          <div class="lkpd-sheet space-y-3 min-w-[320px]">
+          <div class="lkpd-sheet space-y-3.5">
             <!-- COVER RESMI LKPD -->
             <div class="rounded-2xl bg-white border-2 border-indigo-200 p-4 space-y-3 shadow-xs">
               <div class="text-center border-b-2 border-indigo-900 pb-2.5 space-y-0.5">
@@ -2053,7 +2246,7 @@
 
               <div class="text-center space-y-1.5">
                 ${isGuru ? `<div class="inline-block bg-emerald-700 text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full">PEGANGAN GURU — KUNCI, PEMBAHASAN &amp; INDIKATOR CP</div>` : ""}
-                <h2 class="text-xl sm:text-2xl font-extrabold text-indigo-950 rtl-auto">${escapeHtml(item.judul_lkpd)}</h2>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-indigo-950 ${hasArabic(item.judul_lkpd) ? "arabic-text bidi-rtl" : ""}" ${hasArabic(item.judul_lkpd) ? 'dir="rtl"' : 'dir="ltr"'}>${escapeHtml(item.judul_lkpd)}</h2>
                 <div class="inline-block text-white text-xs font-bold px-3.5 py-1 rounded-full" style="background:${cur.badgeBg};">${escapeHtml(cur.short)} • ${escapeHtml(item.mata_pelajaran)} • ${escapeHtml(item.fase_kelas)}</div>
               </div>
 
@@ -2097,27 +2290,33 @@
               <!-- Petunjuk Pengerjaan & CP/TP Ringkas -->
               <div class="rounded-xl bg-amber-50/80 border border-amber-200 px-3.5 py-2 text-[11px] text-slate-700 space-y-1">
                 <div><strong>Petunjuk Pengerjaan:</strong> (1) Berdoalah sebelum mengerjakan. (2) Bacalah ringkasan materi/kosakata dengan teliti. (3) Kerjakan seluruh soal secara jujur dan mandiri. (4) Periksa kembali jawaban sebelum dikumpulkan.</div>
-                ${item.cp_tp ? `<div class="rtl-auto"><strong>Capaian / Tujuan Pembelajaran (CP/TP):</strong> ${nl2br(item.cp_tp)}</div>` : ""}
+                ${item.cp_tp ? `<div class="${hasArabic(item.cp_tp) ? "rtl-auto arabic-text text-[14px]" : ""}"><strong>Capaian / Tujuan Pembelajaran (CP/TP):</strong> ${nl2br(item.cp_tp)}</div>` : ""}
               </div>
             </div>
-            ${vocabHtml ? `<div class="rounded-2xl border-2 border-violet-400 bg-violet-50 p-3 space-y-2"><div class="inline-block bg-violet-700 text-white text-xs font-extrabold px-3 py-1 rounded-full">⭐ Kosakata / Konsep Inti</div>${vocabHtml}</div>` : ""}
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
-              <div class="rounded-2xl border-2 border-sky-400 bg-white p-3 space-y-2">
-                <div class="bg-sky-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg">A. Pilihan Ganda (${item.pg.length} Soal)</div>
-                ${pgHtml}
+
+            ${vocabHtml ? `<div class="rounded-2xl border-2 border-violet-400 bg-violet-50 p-3.5 space-y-2.5 w-full"><div class="inline-block bg-violet-700 text-white text-xs font-extrabold px-3 py-1 rounded-full">⭐ Kosakata / Konsep Inti</div>${vocabHtml}</div>` : ""}
+
+            <!-- ALUR 1 KOLOM PENUH A4 (KE BAWAH, TANPA SISA KOSONG DI KIRI) -->
+            <div class="space-y-3.5 w-full">
+              <div class="rounded-2xl border-2 border-sky-400 bg-white p-3.5 space-y-2.5 w-full">
+                <div class="bg-sky-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg" dir="ltr">A. Pilihan Ganda (${item.pg.length} Soal)</div>
+                <div class="text-[11px] font-semibold text-sky-800" dir="ltr">${isArLkpd ? "Pilihlah salah satu jawaban yang paling tepat (أ، ب، ج، د atau a, b, c, d)!" : "Pilihlah salah satu jawaban yang paling tepat!"}</div>
+                <div class="space-y-2.5">${pgHtml}</div>
               </div>
-              <div class="space-y-3">
-                ${pgkHtml}${bsHtml}${isianHtml}${matchHtml}
-                <div class="rounded-2xl border-2 border-purple-400 bg-white p-3 space-y-2 text-xs rtl-auto">
-                  <div class="bg-purple-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg">Esai / Uraian Panjang &amp; Refleksi</div>
-                  ${item.cp_tp ? `<p><strong>CP/TP:</strong> ${nl2br(item.cp_tp)}</p>` : ""}
-                  ${item.uraian ? `<p><strong>Esai:</strong><br/>${nl2br(item.uraian)}</p>` : ""}
-                  ${!isGuru && item.uraian ? `<div class="border border-dashed border-slate-300 rounded-lg p-2 space-y-3 text-slate-400 text-[10px]"><div class="border-b pb-2">Ruang jawaban:</div><div class="border-b pb-2"></div></div>` : ""}
-                  ${isGuru && item.esai_kunci ? `<div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-emerald-900"><strong>Pedoman Jawaban Esai:</strong><br/>${nl2br(item.esai_kunci)}</div>` : ""}
-                  ${item.refleksi ? `<p><strong>Refleksi:</strong> ${nl2br(item.refleksi)}</p>` : ""}
-                </div>
+              ${pgkHtml}
+              ${bsHtml}
+              ${isianHtml}
+              ${matchHtml}
+              <div class="rounded-2xl border-2 border-purple-400 bg-white p-3.5 space-y-2.5 w-full text-xs">
+                <div class="bg-purple-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg" dir="ltr">Esai / Uraian Panjang &amp; Refleksi</div>
+                ${item.cp_tp ? `<div class="space-y-0.5"><strong dir="ltr">CP/TP:</strong><div class="${textCls(item.cp_tp)}" ${dirAttr(item.cp_tp)}>${nl2br(item.cp_tp)}</div></div>` : ""}
+                ${item.uraian ? `<div class="space-y-1"><strong dir="ltr">Esai / Uraian:</strong>${renderLinesHtml(item.uraian)}</div>` : ""}
+                ${!isGuru && item.uraian ? `<div class="border border-dashed border-slate-300 rounded-lg p-2.5 space-y-4 text-slate-400 text-[10px]"><div class="border-b pb-2">Ruang jawaban:</div><div class="border-b pb-2"></div><div class="border-b pb-2"></div></div>` : ""}
+                ${isGuru && item.esai_kunci ? `<div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 text-emerald-900 space-y-1"><strong dir="ltr">Pedoman Jawaban Esai:</strong>${renderLinesHtml(item.esai_kunci)}</div>` : ""}
+                ${item.refleksi ? `<div class="space-y-0.5"><strong dir="ltr">Refleksi:</strong><div class="${textCls(item.refleksi)}" ${dirAttr(item.refleksi)}>${nl2br(item.refleksi)}</div></div>` : ""}
               </div>
             </div>
+
             <div class="rounded-full bg-amber-100 border-2 border-amber-300 px-4 py-2 text-center text-xs font-bold text-amber-900">
               ⭐ "${escapeHtml(item.catatan_footer || cur.footerDefault)}" • Guru: ${escapeHtml(item.nama_guru)} ⭐
             </div>
@@ -2136,39 +2335,95 @@
       }
 
       // ======================================================================
-      // EKSPOR .DOCX ASLI (OpenXML via docx@9)
+      // EKSPOR .DOCX ASLI A4 1 KOLOM PENUH (OpenXML via docx@9 + RTL ARAB)
       // ======================================================================
       async function downloadRealDocx(item, mode = previewMode) {
         if (!window.docx?.Document || !window.docx?.Packer) {
           return showToast("Library .docx belum siap. Pastikan terhubung internet lalu muat ulang.", "error");
         }
         try {
-          const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, ShadingType, VerticalAlign } = window.docx;
+          const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, ShadingType } = window.docx;
           const isGuru = mode === "guru";
+          const isArLkpd = isArabicLkpd(item);
           const cur = CURRICULUM_LABELS[item.kurikulum] || CURRICULUM_LABELS.KBC;
           const badgeHex = cur.badgeBg.replace("#", "").toUpperCase();
           const bAll = (color, size = 8, style = BorderStyle.SINGLE) => ({ top: { style, size, color }, bottom: { style, size, color }, left: { style, size, color }, right: { style, size, color } });
           const noB = bAll("FFFFFF", 0, BorderStyle.NONE);
           const pad = (t = 70, b = 70, l = 100, r = 100) => ({ top: t, bottom: b, left: l, right: r });
-          const run = (text, opts = {}) => new TextRun({ text: String(text || ""), font: "Calibri", size: opts.size || 19, bold: Boolean(opts.bold), italics: Boolean(opts.italics), color: opts.color || "1E293B", rightToLeft: hasArabic(text) });
-          const para = (ch, opts = {}) => new Paragraph({ children: Array.isArray(ch) ? ch : [ch], alignment: opts.alignment || AlignmentType.LEFT, spacing: opts.spacing || { before: 30, after: 30 }, bidirectional: Boolean(opts.rtl) });
-          const strip = (title, fill) => new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: noB, rows: [new TableRow({ children: [new TableCell({ borders: noB, shading: { fill, type: ShadingType.CLEAR }, margins: pad(60, 60, 100, 100), children: [para(run(title, { bold: true, color: "FFFFFF", size: 19 }), { spacing: { before: 0, after: 0 } })] })] })] });
+          const arFont = { ascii: "Amiri", hAnsi: "Amiri", cs: "Traditional Arabic", eastAsia: "Amiri" };
+          const makeRun = (text, opts = {}, isAr = false) => new TextRun({
+            text: String(text || ""),
+            font: isAr ? arFont : "Calibri",
+            size: isAr ? ((opts.size || 19) + 4) : (opts.size || 19),
+            bold: Boolean(opts.bold),
+            italics: Boolean(opts.italics),
+            color: opts.color || "1E293B",
+            rightToLeft: Boolean(isAr)
+          });
+          // Pisahkan run Arab vs Latin agar urutan tanda baca & angka tidak tertukar di Word
+          const bidiRuns = (text, opts = {}) => {
+            const s = String(text || "");
+            if (!s) return [makeRun("", opts, false)];
+            if (!hasArabic(s)) return [makeRun(s, opts, false)];
+            const re = /([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:[\s\u060C\u061B\u061F\u0640\u06D4\.\,\:\;\-\(\)\[\]\"\'؟،؛!]*[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*)/g;
+            const out = [];
+            let last = 0;
+            let m;
+            while ((m = re.exec(s)) !== null) {
+              if (m.index > last) out.push(makeRun(s.slice(last, m.index), opts, false));
+              out.push(makeRun(m[0], opts, true));
+              last = m.index + m[0].length;
+            }
+            if (last < s.length) out.push(makeRun(s.slice(last), opts, false));
+            return out.length ? out : [makeRun(s, opts, false)];
+          };
+          const run = (text, opts = {}) => makeRun(text, opts, Boolean(opts.rtl));
+          const para = (ch, opts = {}) => {
+            const isRtl = Boolean(opts.rtl);
+            const rawList = Array.isArray(ch) ? ch : [ch];
+            const flat = rawList.flatMap((x) => Array.isArray(x) ? x : [x]);
+            return new Paragraph({
+              children: flat,
+              alignment: opts.alignment || (isRtl ? AlignmentType.RIGHT : AlignmentType.LEFT),
+              spacing: opts.spacing || { before: 30, after: 30 },
+              bidirectional: isRtl,
+              indent: opts.indent,
+              keepNext: Boolean(opts.keepNext),
+              keepLines: Boolean(opts.keepLines),
+              border: opts.border,
+              shading: opts.shading
+            });
+          };
+          const strip = (title, fill) => new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: noB,
+            rows: [new TableRow({
+              cantSplit: true,
+              children: [new TableCell({
+                borders: noB,
+                shading: { fill, type: ShadingType.CLEAR },
+                margins: pad(65, 65, 110, 110),
+                children: [para(bidiRuns(title, { bold: true, color: "FFFFFF", size: 20 }), { spacing: { before: 0, after: 0 }, alignment: AlignmentType.LEFT, keepNext: true })]
+              })]
+            })]
+          });
 
           const children = [];
-          // Kop / Cover Atas Resmi LKPD
+          // Kop / Cover Atas Resmi LKPD (Penuh Lebar A4)
           children.push(para(run(String(item.kementerian || "Kementerian Agama Republik Indonesia").toUpperCase(), { bold: true, color: "312E81", size: 20 }), { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 10 } }));
           children.push(para(run(String(item.satuan_pendidikan || "").toUpperCase(), { bold: true, color: "1E1B4B", size: 24 }), { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 10 } }));
           children.push(para(run(`LEMBAR KERJA PESERTA DIDIK (LKPD) • TAHUN PELAJARAN ${item.tahun_pelajaran || "2026/2027"}`, { bold: true, color: "475569", size: 16 }), { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 45 } }));
           if (isGuru) children.push(para(run("PEGANGAN GURU — KUNCI, PEMBAHASAN & INDIKATOR CP", { bold: true, color: "047857", size: 17 }), { alignment: AlignmentType.CENTER }));
-          children.push(para(run(item.judul_lkpd, { bold: true, color: "1E1B4B", size: 30 }), { alignment: AlignmentType.CENTER, rtl: hasArabic(item.judul_lkpd) }));
-          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: noB, rows: [new TableRow({ children: [new TableCell({ borders: noB, shading: { fill: badgeHex, type: ShadingType.CLEAR }, margins: pad(50, 50, 100, 100), children: [para(run(`${cur.short} • ${item.mata_pelajaran} • ${item.fase_kelas}`, { bold: true, color: "FFFFFF", size: 17 }), { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 } })] })] })] }));
+          children.push(para(bidiRuns(item.judul_lkpd, { bold: true, color: "1E1B4B", size: 30 }), { alignment: AlignmentType.CENTER, rtl: hasArabic(item.judul_lkpd) }));
+          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: noB, rows: [new TableRow({ children: [new TableCell({ borders: noB, shading: { fill: badgeHex, type: ShadingType.CLEAR }, margins: pad(55, 55, 100, 100), children: [para(bidiRuns(`${cur.short} • ${item.mata_pelajaran} • ${item.fase_kelas}`, { bold: true, color: "FFFFFF", size: 17 }), { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 } })] })] })] }));
           children.push(para(run("", { size: 4 })));
+
           // Tabel Identitas Lengkap LKPD
           const idRow = (l1, v1, l2, v2) => new TableRow({ children: [
-            new TableCell({ width: { size: 22, type: WidthType.PERCENTAGE }, shading: { fill: "F5F3FF", type: ShadingType.CLEAR }, borders: bAll("CBD5E1", 6), margins: pad(38, 38, 70, 60), children: [para(run(l1, { bold: true, size: 16 }))] }),
-            new TableCell({ width: { size: 28, type: WidthType.PERCENTAGE }, borders: bAll("CBD5E1", 6), margins: pad(38, 38, 70, 60), children: [para(run(v1, { size: 16 }))] }),
-            new TableCell({ width: { size: 22, type: WidthType.PERCENTAGE }, shading: { fill: "F5F3FF", type: ShadingType.CLEAR }, borders: bAll("CBD5E1", 6), margins: pad(38, 38, 70, 60), children: [para(run(l2, { bold: true, size: 16 }))] }),
-            new TableCell({ width: { size: 28, type: WidthType.PERCENTAGE }, borders: bAll("CBD5E1", 6), margins: pad(38, 38, 70, 60), children: [para(run(v2, { size: 16 }))] })
+            new TableCell({ width: { size: 22, type: WidthType.PERCENTAGE }, shading: { fill: "F5F3FF", type: ShadingType.CLEAR }, borders: bAll("CBD5E1", 6), margins: pad(40, 40, 75, 65), children: [para(run(l1, { bold: true, size: 16 }))] }),
+            new TableCell({ width: { size: 28, type: WidthType.PERCENTAGE }, borders: bAll("CBD5E1", 6), margins: pad(40, 40, 75, 65), children: [para(bidiRuns(v1, { size: 16 }))] }),
+            new TableCell({ width: { size: 22, type: WidthType.PERCENTAGE }, shading: { fill: "F5F3FF", type: ShadingType.CLEAR }, borders: bAll("CBD5E1", 6), margins: pad(40, 40, 75, 65), children: [para(run(l2, { bold: true, size: 16 }))] }),
+            new TableCell({ width: { size: 28, type: WidthType.PERCENTAGE }, borders: bAll("CBD5E1", 6), margins: pad(40, 40, 75, 65), children: [para(bidiRuns(v2, { size: 16 }))] })
           ] });
           children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [
             idRow("Satuan Pendidikan", item.satuan_pendidikan, "Tahun Pelajaran", item.tahun_pelajaran || "2026/2027"),
@@ -2183,13 +2438,13 @@
             new TableCell({ width: { size: 30, type: WidthType.PERCENTAGE }, shading: { fill: "E0F2FE", type: ShadingType.CLEAR }, margins: pad(55, 55, 80, 100), children: [para([run("Tanggal : ", { bold: true, size: 17 }), run(isGuru ? item.tanggal : "___________", { size: 17 })])] })
           ] })] }));
           children.push(para(run("", { size: 4 })));
-          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: bAll("FCD34D", 6), rows: [new TableRow({ children: [new TableCell({ shading: { fill: "FFFBEB", type: ShadingType.CLEAR }, margins: pad(45, 45, 90, 90), children: [
-            para([run("Petunjuk Pengerjaan: ", { bold: true, size: 15 }), run("(1) Berdoalah sebelum mengerjakan. (2) Bacalah ringkasan materi/kosakata dengan teliti. (3) Kerjakan seluruh soal secara jujur dan mandiri. (4) Periksa kembali jawaban sebelum dikumpulkan.", { size: 15 })]),
-            ...(item.cp_tp ? [para([run("CP/TP: ", { bold: true, size: 15 }), run(item.cp_tp, { size: 15 })], { rtl: hasArabic(item.cp_tp) })] : [])
+          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: bAll("FCD34D", 6), rows: [new TableRow({ children: [new TableCell({ shading: { fill: "FFFBEB", type: ShadingType.CLEAR }, margins: pad(50, 50, 100, 100), children: [
+            para([run("Petunjuk Pengerjaan: ", { bold: true, size: 16 }), run("(1) Berdoalah sebelum mengerjakan. (2) Bacalah ringkasan materi/kosakata dengan teliti. (3) Kerjakan seluruh soal secara jujur dan mandiri. (4) Periksa kembali jawaban sebelum dikumpulkan.", { size: 16 })]),
+            ...(item.cp_tp ? [para([run("CP/TP: ", { bold: true, size: 16 }), ...bidiRuns(item.cp_tp, { size: 16 })], { rtl: isMostlyArabic(item.cp_tp) })] : [])
           ] })] })] }));
           children.push(para(run("", { size: 6 })));
 
-          // Kosakata
+          // Kosakata / Konsep Inti (Penuh Lebar A4)
           if ((item.kosakata || []).length) {
             const cols = Math.min(5, item.kosakata.length);
             const wPct = Math.floor(100 / cols);
@@ -2197,89 +2452,246 @@
             for (let i = 0; i < item.kosakata.length; i += cols) {
               const s = item.kosakata.slice(i, i + cols);
               while (s.length < cols) s.push({ istilah: "", arti: "" });
-              vRows.push(new TableRow({ children: s.map((k) => new TableCell({ width: { size: wPct, type: WidthType.PERCENTAGE }, borders: bAll("C4B5FD", 6, BorderStyle.DASHED), shading: { fill: "FFFFFF", type: ShadingType.CLEAR }, margins: pad(60, 60, 60, 60), children: [para(run(k.istilah, { bold: true, size: hasArabic(k.istilah) ? 22 : 17 }), { alignment: AlignmentType.CENTER, rtl: hasArabic(k.istilah) }), para(run(k.arti || "", { size: 15, color: "475569" }), { alignment: AlignmentType.CENTER, rtl: hasArabic(k.arti) })] })) }));
+              vRows.push(new TableRow({ cantSplit: true, children: s.map((k) => new TableCell({
+                width: { size: wPct, type: WidthType.PERCENTAGE },
+                borders: bAll("C4B5FD", 6, BorderStyle.DASHED),
+                shading: { fill: "FFFFFF", type: ShadingType.CLEAR },
+                margins: pad(65, 65, 60, 60),
+                children: [
+                  para(bidiRuns(k.istilah, { bold: true, size: hasArabic(k.istilah) ? 20 : 17 }), { alignment: AlignmentType.CENTER, rtl: hasArabic(k.istilah) }),
+                  para(bidiRuns(k.arti || "", { size: 15, color: "475569" }), { alignment: AlignmentType.CENTER, rtl: isMostlyArabic(k.arti) })
+                ]
+              })) }));
             }
-            children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: bAll("A78BFA", 12), rows: [new TableRow({ children: [new TableCell({ shading: { fill: "F5F3FF", type: ShadingType.CLEAR }, margins: pad(70, 80, 80, 80), children: [strip("★ Kosakata / Konsep Inti", "6D28D9"), new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: vRows })] })] })] }));
-            children.push(para(run("", { size: 6 })));
+            children.push(strip("★ Kosakata / Konsep Inti", "6D28D9"));
+            children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, visuallyRightToLeft: isArLkpd, rows: vRows }));
+            children.push(para(run("", { size: 8 })));
           }
 
-          // Kolom Kiri PG
-          const pgChildren = [strip(`A. Pilihan Ganda (${item.pg.length} Soal)`, "0284C7")];
+          // A. Pilihan Ganda — ALUR 1 KOLOM PENUH A4 (KE BAWAH, TIDAK ADA SISA KIRI)
+          children.push(strip(`A. Pilihan Ganda (${item.pg.length} Soal)`, "0284C7"));
+          children.push(para(run(isArLkpd ? "Pilihlah salah satu jawaban yang paling tepat (أ، ب، ج، د atau a, b, c, d)!" : "Pilihlah salah satu jawaban yang paling tepat!", { size: 16, italics: true, color: "0369A1" }), { spacing: { before: 40, after: 40 }, keepNext: true }));
           (item.pg || []).forEach((q, idx) => {
-            pgChildren.push(para([run(`${idx + 1}. ${q.emoji ? q.emoji + " " : ""}`, { bold: true, size: 17 }), run(q.pertanyaan, { bold: true, size: 17 })], { spacing: { before: 50, after: 20 }, rtl: hasArabic(q.pertanyaan) }));
             const k = String(q.kunci || "A").toUpperCase();
-            (q.opsi || []).slice(0, 4).forEach((o, oi) => {
+            const qAr = isMostlyArabic(q.pertanyaan) || (isArLkpd && hasArabic(q.pertanyaan));
+            const opts = (q.opsi || []).slice(0, 4);
+            const optAr = qAr || opts.some((o) => isMostlyArabic(o));
+            const keyDisp = optAr ? `${optKeyDisplay(k, true)} (${k})` : k;
+            const qPrefix = qAr ? `${idx + 1}. ` : `${idx + 1}. ${q.emoji ? q.emoji + " " : ""}`;
+            children.push(para([
+              run(qPrefix, { bold: true, size: 19, color: "0F172A", rtl: qAr }),
+              ...bidiRuns(q.pertanyaan, { bold: true, size: 19, color: "0F172A" })
+            ], {
+              rtl: qAr,
+              alignment: qAr ? AlignmentType.RIGHT : AlignmentType.LEFT,
+              spacing: { before: 70, after: 25 },
+              keepNext: true,
+              border: { top: { style: BorderStyle.SINGLE, size: 4, color: "BAE6FD" } }
+            }));
+            opts.forEach((o, oi) => {
               const l = String.fromCharCode(65 + oi);
+              const lbl = optLetterLabel(oi, optAr);
               const hit = isGuru && l === k;
-              pgChildren.push(para(run(`   ${l.toLowerCase()}. ${o}${hit ? " ✓" : ""}`, { size: 16, bold: hit, color: hit ? "047857" : "334155" }), { spacing: { before: 8, after: 10 }, rtl: hasArabic(o) }));
+              const oRtl = optAr && hasArabic(o);
+              children.push(para([
+                run(`${lbl}. `, { bold: true, size: 18, color: hit ? "047857" : "334155", rtl: oRtl }),
+                ...bidiRuns(o, { size: 18, bold: hit, color: hit ? "047857" : "334155" }),
+                ...(hit ? [run("  ✓", { bold: true, size: 18, color: "047857", rtl: false })] : [])
+              ], {
+                rtl: oRtl,
+                alignment: oRtl ? AlignmentType.RIGHT : AlignmentType.LEFT,
+                indent: oRtl ? { right: 340 } : { left: 340 },
+                spacing: { before: 12, after: 16 },
+                keepLines: true,
+                shading: hit ? { fill: "D1FAE5", type: ShadingType.CLEAR } : undefined
+              }));
             });
             if (isGuru) {
-              if (q.indikator) pgChildren.push(para(run(`   Indikator: ${q.indikator}`, { size: 14, bold: true, color: "6D28D9" }), { spacing: { before: 8, after: 8 } }));
-              pgChildren.push(para(run(`   [Kunci: ${k}] ${q.pembahasan || ""}`, { size: 15, italics: true, color: "047857" }), { spacing: { before: 6, after: 25 } }));
+              if (q.indikator) {
+                children.push(para(bidiRuns(`Indikator: ${q.indikator}`, { size: 15, bold: true, color: "6D28D9" }), {
+                  indent: { left: 340 }, spacing: { before: 12, after: 8 }
+                }));
+              }
+              children.push(para([
+                run(`[Kunci: ${keyDisp}] `, { bold: true, size: 16, color: "047857" }),
+                ...bidiRuns(q.pembahasan || "", { size: 16, italics: true, color: "047857" })
+              ], {
+                indent: { left: 340 }, spacing: { before: 6, after: 40 },
+                shading: { fill: "ECFDF5", type: ShadingType.CLEAR }
+              }));
             }
           });
-          const leftCard = new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: bAll("38BDF8", 12), rows: [new TableRow({ children: [new TableCell({ shading: { fill: "FFFFFF", type: ShadingType.CLEAR }, margins: pad(70, 80, 80, 80), children: pgChildren })] })] });
+          children.push(para(run("", { size: 8 })));
 
-          // Kolom Kanan
-          const rightChildren = [];
+          // PG Kompleks (Penuh Lebar A4)
           if ((item.pg_kompleks || []).length) {
-            const pk = [strip("PG Kompleks (Jawaban >1)", "4F46E5")];
+            children.push(strip("Pilihan Ganda Kompleks (Jawaban Lebih dari Satu)", "4F46E5"));
+            children.push(para(run("Berilah tanda centang (✓) pada semua jawaban yang benar!", { size: 16, italics: true, color: "4338CA" }), { spacing: { before: 40, after: 40 }, keepNext: true }));
             item.pg_kompleks.forEach((q, i) => {
               const ks = new Set((Array.isArray(q.kunci) ? q.kunci : [q.kunci]).map((x) => String(x || "").toUpperCase()));
-              pk.push(para(run(`${i + 1}. ${q.pertanyaan}`, { bold: true, size: 16 }), { rtl: hasArabic(q.pertanyaan) }));
-              (q.opsi || []).slice(0, 4).forEach((o, oi) => { const l = String.fromCharCode(65 + oi); const hit = isGuru && ks.has(l); pk.push(para(run(`  ${hit ? "☑" : "☐"} ${l.toLowerCase()}. ${o}`, { size: 15, bold: hit, color: hit ? "047857" : "334155" }), { rtl: hasArabic(o) })); });
-              if (isGuru) pk.push(para(run(`  [Kunci: ${[...ks].join(", ")}] ${q.pembahasan || ""}`, { size: 14, italics: true, color: "047857" })));
+              const qAr = isMostlyArabic(q.pertanyaan) || (isArLkpd && hasArabic(q.pertanyaan));
+              const opts = (q.opsi || []).slice(0, 4);
+              const optAr = qAr || opts.some((o) => isMostlyArabic(o));
+              children.push(para([
+                run(`${i + 1}. `, { bold: true, size: 18, rtl: qAr }),
+                ...bidiRuns(q.pertanyaan, { bold: true, size: 18 })
+              ], { rtl: qAr, alignment: qAr ? AlignmentType.RIGHT : AlignmentType.LEFT, spacing: { before: 60, after: 20 }, keepNext: true }));
+              opts.forEach((o, oi) => {
+                const l = String.fromCharCode(65 + oi);
+                const lbl = optLetterLabel(oi, optAr);
+                const hit = isGuru && ks.has(l);
+                const oRtl = optAr && hasArabic(o);
+                children.push(para([
+                  run(`${hit ? "☑" : "☐"} `, { size: 17, color: hit ? "047857" : "334155", rtl: false }),
+                  run(`${lbl}. `, { bold: true, size: 17, color: hit ? "047857" : "334155", rtl: oRtl }),
+                  ...bidiRuns(o, { size: 17, bold: hit, color: hit ? "047857" : "334155" })
+                ], {
+                  rtl: oRtl,
+                  alignment: oRtl ? AlignmentType.RIGHT : AlignmentType.LEFT,
+                  indent: oRtl ? { right: 320 } : { left: 320 },
+                  spacing: { before: 10, after: 14 },
+                  shading: hit ? { fill: "D1FAE5", type: ShadingType.CLEAR } : undefined
+                }));
+              });
+              if (isGuru) {
+                const keyList = [...ks].map((x) => optAr ? `${optKeyDisplay(x, true)} (${x})` : x).join(", ");
+                children.push(para([
+                  run(`[Kunci: ${keyList}] `, { bold: true, size: 15, color: "047857" }),
+                  ...bidiRuns(q.pembahasan || "", { size: 15, italics: true, color: "047857" })
+                ], { indent: { left: 320 }, spacing: { before: 8, after: 35 } }));
+              }
             });
-            rightChildren.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: bAll("818CF8", 12), rows: [new TableRow({ children: [new TableCell({ shading: { fill: "FFFFFF", type: ShadingType.CLEAR }, margins: pad(70, 70, 80, 80), children: pk })] })] }), para(run("", { size: 6 })));
+            children.push(para(run("", { size: 8 })));
           }
+
+          // Benar / Salah (Penuh Lebar A4)
           if ((item.benar_salah || []).length) {
-            const rows = [new TableRow({ children: ["No", "Pernyataan", "B", "S"].map((h, hi) => new TableCell({ width: { size: [10, 68, 11, 11][hi], type: WidthType.PERCENTAGE }, shading: { fill: "0D9488", type: ShadingType.CLEAR }, borders: bAll("99F6E4", 6), margins: pad(35, 35, 40, 40), children: [para(run(h, { bold: true, color: "FFFFFF", size: 15 }), { alignment: hi === 1 ? AlignmentType.LEFT : AlignmentType.CENTER })] })) })];
+            const bsAnyAr = isArLkpd || item.benar_salah.some((b) => isMostlyArabic(b.pernyataan));
+            const headers = bsAnyAr ? ["No", "العبارة / Pernyataan", "ص / B", "خ / S"] : ["No", "Pernyataan", "B", "S"];
+            const rows = [new TableRow({
+              tableHeader: true,
+              cantSplit: true,
+              children: headers.map((h, hi) => new TableCell({
+                width: { size: [10, 68, 11, 11][hi], type: WidthType.PERCENTAGE },
+                shading: { fill: "0D9488", type: ShadingType.CLEAR },
+                borders: bAll("99F6E4", 6),
+                margins: pad(45, 45, 55, 55),
+                children: [para(bidiRuns(h, { bold: true, color: "FFFFFF", size: 16 }), {
+                  alignment: hi === 1 ? (bsAnyAr ? AlignmentType.RIGHT : AlignmentType.LEFT) : AlignmentType.CENTER,
+                  rtl: bsAnyAr && hi === 1
+                })]
+              }))
+            })];
             item.benar_salah.forEach((b, i) => {
               const ok = /^b/i.test(b.kunci || "Benar");
-              rows.push(new TableRow({ children: [
-                new TableCell({ borders: bAll("CBD5E1", 6), margins: pad(30, 30, 35, 35), children: [para(run(String(i + 1), { bold: true, size: 15 }), { alignment: AlignmentType.CENTER })] }),
-                new TableCell({ borders: bAll("CBD5E1", 6), margins: pad(30, 30, 40, 40), children: [para(run(b.pernyataan, { size: 15 }), { rtl: hasArabic(b.pernyataan) })] }),
-                new TableCell({ borders: bAll("CBD5E1", 6), shading: { fill: isGuru && ok ? "D1FAE5" : "FFFFFF", type: ShadingType.CLEAR }, margins: pad(30, 30, 25, 25), children: [para(run(isGuru && ok ? "✓" : "☐", { bold: true, size: 15, color: "047857" }), { alignment: AlignmentType.CENTER })] }),
-                new TableCell({ borders: bAll("CBD5E1", 6), shading: { fill: isGuru && !ok ? "FFE4E6" : "FFFFFF", type: ShadingType.CLEAR }, margins: pad(30, 30, 25, 25), children: [para(run(isGuru && !ok ? "✓" : "☐", { bold: true, size: 15, color: "BE123C" }), { alignment: AlignmentType.CENTER })] })
+              const bAr = isMostlyArabic(b.pernyataan) || (isArLkpd && hasArabic(b.pernyataan));
+              rows.push(new TableRow({ cantSplit: true, children: [
+                new TableCell({ borders: bAll("CBD5E1", 6), margins: pad(38, 38, 40, 40), children: [para(run(String(i + 1), { bold: true, size: 16 }), { alignment: AlignmentType.CENTER })] }),
+                new TableCell({ borders: bAll("CBD5E1", 6), margins: pad(38, 38, 60, 60), children: [para(bidiRuns(b.pernyataan, { size: 17 }), { rtl: bAr, alignment: bAr ? AlignmentType.RIGHT : AlignmentType.LEFT })] }),
+                new TableCell({ borders: bAll("CBD5E1", 6), shading: { fill: isGuru && ok ? "D1FAE5" : "FFFFFF", type: ShadingType.CLEAR }, margins: pad(35, 35, 30, 30), children: [para(run(isGuru && ok ? "✓" : "☐", { bold: true, size: 16, color: "047857" }), { alignment: AlignmentType.CENTER })] }),
+                new TableCell({ borders: bAll("CBD5E1", 6), shading: { fill: isGuru && !ok ? "FFE4E6" : "FFFFFF", type: ShadingType.CLEAR }, margins: pad(35, 35, 30, 30), children: [para(run(isGuru && !ok ? "✓" : "☐", { bold: true, size: 16, color: "BE123C" }), { alignment: AlignmentType.CENTER })] })
               ] }));
             });
-            rightChildren.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: bAll("2DD4BF", 12), rows: [new TableRow({ children: [new TableCell({ shading: { fill: "FFFFFF", type: ShadingType.CLEAR }, margins: pad(70, 70, 80, 80), children: [strip("Benar / Salah", "0D9488"), para(run("", { size: 4 })), new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows })] })] })] }), para(run("", { size: 6 })));
+            children.push(strip("Benar / Salah", "0D9488"));
+            children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, visuallyRightToLeft: bsAnyAr, rows }));
+            children.push(para(run("", { size: 8 })));
           }
+
+          // Isian Singkat (Penuh Lebar A4)
           if ((item.isian || []).length) {
-            const ic = [strip("Isian Singkat", "16A34A")];
+            children.push(strip("Isian Singkat", "16A34A"));
             item.isian.forEach((s, i) => {
-              ic.push(para([run(`${i + 1}. `, { bold: true, color: "15803D", size: 16 }), run(s.soal, { size: 16 })], { rtl: hasArabic(s.soal) }));
-              if (isGuru && s.jawaban) ic.push(para(run(`   Jawaban: ${s.jawaban}`, { bold: true, size: 15, color: "047857" }), { rtl: hasArabic(s.jawaban) }));
+              const sAr = isMostlyArabic(s.soal) || (isArLkpd && hasArabic(s.soal));
+              children.push(para([
+                run(`${i + 1}. `, { bold: true, color: "15803D", size: 18, rtl: sAr }),
+                ...bidiRuns(s.soal, { size: 18 })
+              ], { rtl: sAr, alignment: sAr ? AlignmentType.RIGHT : AlignmentType.LEFT, spacing: { before: 45, after: 18 } }));
+              if (isGuru && s.jawaban) {
+                children.push(para([
+                  run("Jawaban: ", { bold: true, size: 16, color: "047857" }),
+                  ...bidiRuns(s.jawaban, { bold: true, size: 16, color: "047857" })
+                ], { rtl: isMostlyArabic(s.jawaban), alignment: isMostlyArabic(s.jawaban) ? AlignmentType.RIGHT : AlignmentType.LEFT, indent: isMostlyArabic(s.jawaban) ? { right: 280 } : { left: 280 } }));
+              }
             });
-            rightChildren.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: bAll("4ADE80", 12), rows: [new TableRow({ children: [new TableCell({ shading: { fill: "FFFFFF", type: ShadingType.CLEAR }, margins: pad(70, 70, 80, 80), children: ic })] })] }), para(run("", { size: 6 })));
+            children.push(para(run("", { size: 8 })));
           }
-          const mr = buildMatchingView(item, isGuru);
+
+          // Menjodohkan (Penuh Lebar A4)
+          const matchAnyAr = isArLkpd || (item.menjodohkan || []).some((m) => isMostlyArabic(m.kiri) || isMostlyArabic(m.kanan));
+          const mr = buildMatchingView(item, isGuru, matchAnyAr);
           if (mr.length) {
-            const mRows = [new TableRow({ children: [["No", "2563EB", 12], ["Pernyataan", "2563EB", 44], ["Pasangan", "DB2777", 44]].map(([t, c, w]) => new TableCell({ width: { size: w, type: WidthType.PERCENTAGE }, shading: { fill: c, type: ShadingType.CLEAR }, borders: bAll("E2E8F0", 6), margins: pad(35, 35, 40, 40), children: [para(run(t, { bold: true, color: "FFFFFF", size: 15 }))] })) })];
-            mr.forEach((r) => mRows.push(new TableRow({ children: [
-              new TableCell({ borders: bAll("CBD5E1", 6), margins: pad(30, 30, 30, 30), children: [para(run(String(r.no), { bold: true, size: 15 }), { alignment: AlignmentType.CENTER })] }),
-              new TableCell({ borders: bAll("CBD5E1", 6), margins: pad(30, 30, 40, 40), children: [para(run(r.kiri, { size: 15 }), { rtl: hasArabic(r.kiri) })] }),
-              new TableCell({ borders: bAll("CBD5E1", 6), shading: { fill: "FDF2F8", type: ShadingType.CLEAR }, margins: pad(30, 30, 40, 40), children: [para(run(`${r.kananLetter}. ${r.kananText}${isGuru ? ` (${r.no}→${r.kananLetter})` : ""}`, { size: 15 }), { rtl: hasArabic(r.kananText) })] })
-            ] })));
-            rightChildren.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: bAll("FB923C", 12), rows: [new TableRow({ children: [new TableCell({ shading: { fill: "FFF7ED", type: ShadingType.CLEAR }, margins: pad(70, 70, 80, 80), children: [strip("Menjodohkan", "EA580C"), para(run("", { size: 4 })), new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: mRows })] })] })] }), para(run("", { size: 6 })));
+            const mHeaders = matchAnyAr
+              ? [["No", "2563EB", 10], ["السؤال / Pernyataan", "2563EB", 45], ["الإجابة / Pasangan", "DB2777", 45]]
+              : [["No", "2563EB", 10], ["Pernyataan", "2563EB", 45], ["Pasangan", "DB2777", 45]];
+            const mRows = [new TableRow({
+              tableHeader: true,
+              cantSplit: true,
+              children: mHeaders.map(([t, c, w], hi) => new TableCell({
+                width: { size: w, type: WidthType.PERCENTAGE },
+                shading: { fill: c, type: ShadingType.CLEAR },
+                borders: bAll("E2E8F0", 6),
+                margins: pad(45, 45, 55, 55),
+                children: [para(bidiRuns(t, { bold: true, color: "FFFFFF", size: 16 }), { alignment: hi === 0 ? AlignmentType.CENTER : (matchAnyAr ? AlignmentType.RIGHT : AlignmentType.LEFT) })]
+              }))
+            })];
+            mr.forEach((r) => {
+              const lAr = isMostlyArabic(r.kiri) || (isArLkpd && hasArabic(r.kiri));
+              const rAr = isMostlyArabic(r.kananText) || (isArLkpd && hasArabic(r.kananText));
+              mRows.push(new TableRow({ cantSplit: true, children: [
+                new TableCell({ borders: bAll("CBD5E1", 6), margins: pad(38, 38, 35, 35), children: [para(run(String(r.no), { bold: true, size: 16 }), { alignment: AlignmentType.CENTER })] }),
+                new TableCell({ borders: bAll("CBD5E1", 6), margins: pad(38, 38, 60, 60), children: [para(bidiRuns(r.kiri, { size: 17 }), { rtl: lAr, alignment: lAr ? AlignmentType.RIGHT : AlignmentType.LEFT })] }),
+                new TableCell({ borders: bAll("CBD5E1", 6), shading: { fill: "FDF2F8", type: ShadingType.CLEAR }, margins: pad(38, 38, 60, 60), children: [para([
+                  run(`${r.kananLetter}. `, { bold: true, size: 17, rtl: rAr }),
+                  ...bidiRuns(r.kananText, { size: 17 }),
+                  ...(isGuru ? [run(` (${r.no}→${r.kananLetter})`, { bold: true, size: 14, color: "047857", rtl: false })] : [])
+                ], { rtl: rAr, alignment: rAr ? AlignmentType.RIGHT : AlignmentType.LEFT })] })
+              ] }));
+            });
+            children.push(strip("Menjodohkan", "EA580C"));
+            children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, visuallyRightToLeft: matchAnyAr, rows: mRows }));
+            children.push(para(run("", { size: 8 })));
           }
-          const dc = [strip("Esai / Uraian Panjang & Refleksi", "9333EA")];
-          if (item.cp_tp) dc.push(para([run("CP/TP: ", { bold: true, size: 16 }), run(item.cp_tp, { size: 16 })], { rtl: hasArabic(item.cp_tp) }));
-          if (item.uraian) item.uraian.split(/\r?\n/).filter(Boolean).forEach((ln) => dc.push(para(run(ln, { size: 16 }), { rtl: hasArabic(ln) })));
-          if (!isGuru && item.uraian) dc.push(para(run("Jawaban: __________________________________________", { size: 15, color: "94A3B8" })));
-          if (isGuru && item.esai_kunci) dc.push(para([run("Pedoman Jawaban: ", { bold: true, size: 15, color: "047857" }), run(item.esai_kunci, { size: 15, italics: true, color: "047857" })], { rtl: hasArabic(item.esai_kunci) }));
-          if (item.refleksi) dc.push(para([run("Refleksi: ", { bold: true, size: 16 }), run(item.refleksi, { size: 16 })], { rtl: hasArabic(item.refleksi) }));
-          rightChildren.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: bAll("C084FC", 12), rows: [new TableRow({ children: [new TableCell({ shading: { fill: "FFFFFF", type: ShadingType.CLEAR }, margins: pad(70, 70, 80, 80), children: dc })] })] }));
 
-          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: noB, rows: [new TableRow({ children: [
-            new TableCell({ width: { size: 49, type: WidthType.PERCENTAGE }, borders: noB, margins: pad(0, 0, 0, 50), verticalAlign: VerticalAlign.TOP, children: [leftCard] }),
-            new TableCell({ width: { size: 2, type: WidthType.PERCENTAGE }, borders: noB, children: [para(run("", { size: 4 }))] }),
-            new TableCell({ width: { size: 49, type: WidthType.PERCENTAGE }, borders: noB, margins: pad(0, 0, 50, 0), verticalAlign: VerticalAlign.TOP, children: rightChildren })
-          ] })] }));
-          children.push(para(run("", { size: 6 })));
-          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: bAll("FDE047", 10), rows: [new TableRow({ children: [new TableCell({ shading: { fill: "FEF9C3", type: ShadingType.CLEAR }, margins: pad(55, 55, 100, 100), children: [para(run(`★ "${item.catatan_footer || cur.footerDefault}" • Guru: ${item.nama_guru} ★`, { bold: true, color: "78350F", size: 16 }), { alignment: AlignmentType.CENTER })] })] })] }));
+          // Esai / Uraian Panjang & Refleksi (Penuh Lebar A4)
+          children.push(strip("Esai / Uraian Panjang & Refleksi", "9333EA"));
+          if (item.cp_tp) children.push(para([run("CP/TP: ", { bold: true, size: 17 }), ...bidiRuns(item.cp_tp, { size: 17 })], { rtl: isMostlyArabic(item.cp_tp), alignment: isMostlyArabic(item.cp_tp) ? AlignmentType.RIGHT : AlignmentType.LEFT }));
+          if (item.uraian) item.uraian.split(/\r?\n/).filter(Boolean).forEach((ln) => {
+            const lnAr = isMostlyArabic(ln) || (isArLkpd && hasArabic(ln));
+            children.push(para(bidiRuns(ln, { size: 18 }), { rtl: lnAr, alignment: lnAr ? AlignmentType.RIGHT : AlignmentType.LEFT, spacing: { before: 35, after: 20 } }));
+          });
+          if (!isGuru && item.uraian) {
+            children.push(para(run("Jawaban: ____________________________________________________________________________", { size: 16, color: "94A3B8" }), { spacing: { before: 60, after: 35 } }));
+            children.push(para(run("_____________________________________________________________________________________", { size: 16, color: "94A3B8" }), { spacing: { before: 20, after: 35 } }));
+            children.push(para(run("_____________________________________________________________________________________", { size: 16, color: "94A3B8" }), { spacing: { before: 20, after: 45 } }));
+          }
+          if (isGuru && item.esai_kunci) {
+            children.push(para(run("Pedoman Jawaban Esai:", { bold: true, size: 16, color: "047857" }), { spacing: { before: 40, after: 15 } }));
+            item.esai_kunci.split(/\r?\n/).filter(Boolean).forEach((ln) => {
+              const lnAr = isMostlyArabic(ln) || (isArLkpd && hasArabic(ln));
+              children.push(para(bidiRuns(ln, { size: 16, italics: true, color: "047857" }), {
+                rtl: lnAr, alignment: lnAr ? AlignmentType.RIGHT : AlignmentType.LEFT,
+                shading: { fill: "ECFDF5", type: ShadingType.CLEAR },
+                spacing: { before: 12, after: 16 }
+              }));
+            });
+          }
+          if (item.refleksi) children.push(para([run("Refleksi: ", { bold: true, size: 17 }), ...bidiRuns(item.refleksi, { size: 17 })], { rtl: isMostlyArabic(item.refleksi), alignment: isMostlyArabic(item.refleksi) ? AlignmentType.RIGHT : AlignmentType.LEFT, spacing: { before: 50, after: 30 } }));
 
-          const doc = new Document({ sections: [{ properties: { page: { margin: { top: 450, bottom: 450, left: 450, right: 450 } } }, children }] });
+          children.push(para(run("", { size: 8 })));
+          children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: bAll("FDE047", 10), rows: [new TableRow({ children: [new TableCell({ shading: { fill: "FEF9C3", type: ShadingType.CLEAR }, margins: pad(55, 55, 100, 100), children: [para(bidiRuns(`★ "${item.catatan_footer || cur.footerDefault}" • Guru: ${item.nama_guru} ★`, { bold: true, color: "78350F", size: 16 }), { alignment: AlignmentType.CENTER })] })] })] }));
+
+          // Ukuran Kertas A4 Portrait Eksplisit (210mm x 297mm = 11906 x 16838 twips, margin ~10mm = 567 twips)
+          const doc = new Document({
+            sections: [{
+              properties: {
+                page: {
+                  size: { width: 11906, height: 16838 },
+                  margin: { top: 567, bottom: 567, left: 567, right: 567 }
+                }
+              },
+              children
+            }]
+          });
           const blob = await Packer.toBlob(doc);
           const safe = item.judul_lkpd.replace(/[^a-zA-Z0-9_-]/g, "_").replace(/_+/g, "_").slice(0, 45) || "LKPD";
           const fn = `LKPD_${isGuru ? "GURU" : "SISWA"}_${safe}.docx`;
