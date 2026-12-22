@@ -415,8 +415,8 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end pt-1">
-              <div class="md:col-span-6">
+            <div class="grid grid-cols-1 gap-3 pt-1">
+              <div>
                 <label for="quickCurriculum" class="block text-xs font-extrabold text-violet-900 mb-1">Kurikulum</label>
                 <select id="quickCurriculum" class="w-full px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white border border-violet-200 focus:ring-2 focus:ring-violet-400 focus:outline-none">
                   <option value="KBC">Kurikulum Berbasis Cinta (KBC — Kemenag / Madrasah)</option>
@@ -424,29 +424,105 @@
                   <option value="NASIONAL">Kurikulum Nasional (Kemendikdasmen / Kemendikbud)</option>
                 </select>
               </div>
-              <div class="md:col-span-6">
-                <label for="quickPgCount" class="block text-xs font-extrabold text-violet-900 mb-1">Jumlah Soal PG (bebas 1–100)</label>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <input id="quickPgCount" type="number" min="1" max="100" value="10" class="w-20 px-2.5 py-2 text-sm font-extrabold text-center rounded-xl bg-white border border-violet-200 focus:ring-2 focus:ring-violet-400 focus:outline-none" />
-                  <button type="button" data-pg-preset="5" class="px-2.5 py-1.5 rounded-lg bg-white border border-violet-200 hover:bg-violet-100 text-xs font-bold text-violet-700 transition">5</button>
-                  <button type="button" data-pg-preset="10" class="px-2.5 py-1.5 rounded-lg bg-white border border-violet-200 hover:bg-violet-100 text-xs font-bold text-violet-700 transition">10</button>
-                  <button type="button" data-pg-preset="15" class="px-2.5 py-1.5 rounded-lg bg-white border border-violet-200 hover:bg-violet-100 text-xs font-bold text-violet-700 transition">15</button>
-                  <button type="button" data-pg-preset="20" class="px-2.5 py-1.5 rounded-lg bg-white border border-violet-200 hover:bg-violet-100 text-xs font-bold text-violet-700 transition">20</button>
-                  <button type="button" data-pg-preset="30" class="px-2.5 py-1.5 rounded-lg bg-white border border-violet-200 hover:bg-violet-100 text-xs font-bold text-violet-700 transition">30</button>
-                  <button type="button" data-pg-preset="40" class="px-2.5 py-1.5 rounded-lg bg-white border border-violet-200 hover:bg-violet-100 text-xs font-bold text-violet-700 transition">40</button>
-                </div>
-              </div>
             </div>
 
-            <!-- Pilihan Bentuk Soal -->
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 border-t border-violet-100 text-xs font-bold text-slate-700">
-              <span class="text-violet-700 uppercase tracking-wider text-[11px]">Bentuk Soal:</span>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="chkTypePg" type="checkbox" checked class="rounded accent-violet-600" /> Pilihan Ganda</label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="chkTypePgKompleks" type="checkbox" checked class="rounded accent-indigo-600" /> PG Kompleks</label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="chkTypeBs" type="checkbox" checked class="rounded accent-teal-600" /> Benar / Salah</label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="chkTypeIsian" type="checkbox" checked class="rounded accent-emerald-600" /> Isian Singkat</label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="chkTypeMatch" type="checkbox" checked class="rounded accent-orange-500" /> Menjodohkan</label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="chkTypeEsai" type="checkbox" checked class="rounded accent-rose-500" /> Esai / Uraian</label>
+            <!-- 6 Kotak Dropdown Bentuk Soal + Jumlah Bebas -->
+            <div class="pt-2 border-t border-violet-100 space-y-2">
+              <div class="text-[11px] font-extrabold text-violet-800 uppercase tracking-wider">Pilih Bentuk &amp; Jumlah Soal (Pilih 0 jika tidak ingin ditampilkan, atau Jumlah Bebas)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                <!-- 1. Pilihan Ganda -->
+                <div class="rounded-xl p-2.5 bg-sky-50 border border-sky-200 space-y-1.5">
+                  <label for="cntSelPg" class="block text-[11px] font-extrabold text-sky-900">1. Pilihan Ganda</label>
+                  <select id="cntSelPg" class="w-full px-2 py-1.5 text-xs font-bold rounded-lg bg-white border border-sky-200 focus:ring-2 focus:ring-sky-400 focus:outline-none">
+                    <option value="0">0 (Tidak ada)</option>
+                    <option value="5">5 soal</option>
+                    <option value="10" selected>10 soal</option>
+                    <option value="15">15 soal</option>
+                    <option value="20">20 soal</option>
+                    <option value="25">25 soal</option>
+                    <option value="30">30 soal</option>
+                    <option value="40">40 soal</option>
+                    <option value="50">50 soal</option>
+                    <option value="__CUSTOM__">Jumlah Bebas...</option>
+                  </select>
+                  <input id="cntCustomPg" type="number" min="1" max="100" value="10" placeholder="Isi jumlah" class="hidden w-full px-2 py-1 text-xs font-bold text-center rounded-lg bg-white border border-sky-300 focus:outline-none" />
+                </div>
+
+                <!-- 2. PG Kompleks -->
+                <div class="rounded-xl p-2.5 bg-indigo-50 border border-indigo-200 space-y-1.5">
+                  <label for="cntSelPgk" class="block text-[11px] font-extrabold text-indigo-900">2. PG Kompleks</label>
+                  <select id="cntSelPgk" class="w-full px-2 py-1.5 text-xs font-bold rounded-lg bg-white border border-indigo-200 focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+                    <option value="0">0 (Tidak ada)</option>
+                    <option value="2">2 soal</option>
+                    <option value="3" selected>3 soal</option>
+                    <option value="5">5 soal</option>
+                    <option value="10">10 soal</option>
+                    <option value="15">15 soal</option>
+                    <option value="__CUSTOM__">Jumlah Bebas...</option>
+                  </select>
+                  <input id="cntCustomPgk" type="number" min="1" max="100" value="3" placeholder="Isi jumlah" class="hidden w-full px-2 py-1 text-xs font-bold text-center rounded-lg bg-white border border-indigo-300 focus:outline-none" />
+                </div>
+
+                <!-- 3. Benar / Salah -->
+                <div class="rounded-xl p-2.5 bg-teal-50 border border-teal-200 space-y-1.5">
+                  <label for="cntSelBs" class="block text-[11px] font-extrabold text-teal-900">3. Benar / Salah</label>
+                  <select id="cntSelBs" class="w-full px-2 py-1.5 text-xs font-bold rounded-lg bg-white border border-teal-200 focus:ring-2 focus:ring-teal-400 focus:outline-none">
+                    <option value="0">0 (Tidak ada)</option>
+                    <option value="3">3 soal</option>
+                    <option value="4" selected>4 soal</option>
+                    <option value="5">5 soal</option>
+                    <option value="10">10 soal</option>
+                    <option value="15">15 soal</option>
+                    <option value="__CUSTOM__">Jumlah Bebas...</option>
+                  </select>
+                  <input id="cntCustomBs" type="number" min="1" max="100" value="4" placeholder="Isi jumlah" class="hidden w-full px-2 py-1 text-xs font-bold text-center rounded-lg bg-white border border-teal-300 focus:outline-none" />
+                </div>
+
+                <!-- 4. Isian Singkat -->
+                <div class="rounded-xl p-2.5 bg-emerald-50 border border-emerald-200 space-y-1.5">
+                  <label for="cntSelIsian" class="block text-[11px] font-extrabold text-emerald-900">4. Isian Singkat</label>
+                  <select id="cntSelIsian" class="w-full px-2 py-1.5 text-xs font-bold rounded-lg bg-white border border-emerald-200 focus:ring-2 focus:ring-emerald-400 focus:outline-none">
+                    <option value="0">0 (Tidak ada)</option>
+                    <option value="3">3 soal</option>
+                    <option value="4" selected>4 soal</option>
+                    <option value="5">5 soal</option>
+                    <option value="10">10 soal</option>
+                    <option value="15">15 soal</option>
+                    <option value="__CUSTOM__">Jumlah Bebas...</option>
+                  </select>
+                  <input id="cntCustomIsian" type="number" min="1" max="100" value="4" placeholder="Isi jumlah" class="hidden w-full px-2 py-1 text-xs font-bold text-center rounded-lg bg-white border border-emerald-300 focus:outline-none" />
+                </div>
+
+                <!-- 5. Menjodohkan -->
+                <div class="rounded-xl p-2.5 bg-orange-50 border border-orange-200 space-y-1.5">
+                  <label for="cntSelMatch" class="block text-[11px] font-extrabold text-orange-900">5. Menjodohkan</label>
+                  <select id="cntSelMatch" class="w-full px-2 py-1.5 text-xs font-bold rounded-lg bg-white border border-orange-200 focus:ring-2 focus:ring-orange-400 focus:outline-none">
+                    <option value="0">0 (Tidak ada)</option>
+                    <option value="3">3 pasang</option>
+                    <option value="4" selected>4 pasang</option>
+                    <option value="5">5 pasang</option>
+                    <option value="8">8 pasang</option>
+                    <option value="10">10 pasang</option>
+                    <option value="__CUSTOM__">Jumlah Bebas...</option>
+                  </select>
+                  <input id="cntCustomMatch" type="number" min="1" max="50" value="4" placeholder="Isi jumlah" class="hidden w-full px-2 py-1 text-xs font-bold text-center rounded-lg bg-white border border-orange-300 focus:outline-none" />
+                </div>
+
+                <!-- 6. Esai / Uraian -->
+                <div class="rounded-xl p-2.5 bg-rose-50 border border-rose-200 space-y-1.5">
+                  <label for="cntSelEsai" class="block text-[11px] font-extrabold text-rose-900">6. Esai / Uraian</label>
+                  <select id="cntSelEsai" class="w-full px-2 py-1.5 text-xs font-bold rounded-lg bg-white border border-rose-200 focus:ring-2 focus:ring-rose-400 focus:outline-none">
+                    <option value="0">0 (Tidak ada)</option>
+                    <option value="2">2 soal</option>
+                    <option value="3" selected>3 soal</option>
+                    <option value="5">5 soal</option>
+                    <option value="8">8 soal</option>
+                    <option value="10">10 soal</option>
+                    <option value="__CUSTOM__">Jumlah Bebas...</option>
+                  </select>
+                  <input id="cntCustomEsai" type="number" min="1" max="50" value="3" placeholder="Isi jumlah" class="hidden w-full px-2 py-1 text-xs font-bold text-center rounded-lg bg-white border border-rose-300 focus:outline-none" />
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1202,20 +1278,37 @@
         return v === "__CUSTOM__" ? $("topicMateriCustom").value.trim() : v.trim();
       }
 
-      function getSelectedQuestionTypes() {
+      const QUESTION_COUNT_CONTROLS = [
+        ["pg", "cntSelPg", "cntCustomPg", 100],
+        ["pgk", "cntSelPgk", "cntCustomPgk", 100],
+        ["bs", "cntSelBs", "cntCustomBs", 100],
+        ["isian", "cntSelIsian", "cntCustomIsian", 100],
+        ["match", "cntSelMatch", "cntCustomMatch", 50],
+        ["esai", "cntSelEsai", "cntCustomEsai", 50]
+      ];
+
+      function getCountFromPair(selId, customId, maxVal) {
+        const selVal = $(selId).value;
+        if (selVal === "__CUSTOM__") {
+          const n = parseInt($(customId).value, 10);
+          return Number.isFinite(n) && n >= 0 ? Math.min(n, maxVal) : 0;
+        }
+        return parseInt(selVal, 10) || 0;
+      }
+
+      function getQuestionCounts() {
         return {
-          pg: $("chkTypePg").checked,
-          pg_kompleks: $("chkTypePgKompleks").checked,
-          benar_salah: $("chkTypeBs").checked,
-          isian: $("chkTypeIsian").checked,
-          menjodohkan: $("chkTypeMatch").checked,
-          esai: $("chkTypeEsai").checked
+          pg: getCountFromPair("cntSelPg", "cntCustomPg", 100),
+          pgk: getCountFromPair("cntSelPgk", "cntCustomPgk", 100),
+          bs: getCountFromPair("cntSelBs", "cntCustomBs", 100),
+          isian: getCountFromPair("cntSelIsian", "cntCustomIsian", 100),
+          match: getCountFromPair("cntSelMatch", "cntCustomMatch", 50),
+          esai: getCountFromPair("cntSelEsai", "cntCustomEsai", 50)
         };
       }
 
       function getRequestedPgCount() {
-        const v = parseInt($("quickPgCount").value, 10);
-        return Number.isFinite(v) ? Math.min(Math.max(v, 1), 100) : 10;
+        return getQuestionCounts().pg || 100;
       }
 
       // ======================================================================
@@ -1227,17 +1320,16 @@
         const materi = getSelectedTopicValue() || "Topik Pembelajaran";
         const cur = $("quickCurriculum").value;
         const curDesc = CURRICULUM_LABELS[cur]?.full || cur;
-        const pgCount = getRequestedPgCount();
-        const t = getSelectedQuestionTypes();
+        const c = getQuestionCounts();
 
         const targets = [
           `- kosakata: 5 item konsep inti`,
-          `- pilihan_ganda: ${t.pg ? pgCount + " soal" : "[]"}`,
-          `- pg_kompleks: ${t.pg_kompleks ? "3 soal (jawaban lebih dari satu)" : "[]"}`,
-          `- benar_salah: ${t.benar_salah ? "4 pernyataan Benar/Salah" : "[]"}`,
-          `- isian: ${t.isian ? "4 soal isian singkat" : "[]"}`,
-          `- menjodohkan: ${t.menjodohkan ? "4 pasangan" : "[]"}`,
-          `- uraian: ${t.esai ? "3 soal esai HOTS + esai_kunci lengkap" : '"" dan esai_kunci: ""'}`
+          `- pilihan_ganda: ${c.pg > 0 ? `TEPAT ${c.pg} soal` : "TIDAK ADA (kosongkan [])"}`,
+          `- pg_kompleks: ${c.pgk > 0 ? `TEPAT ${c.pgk} soal (jawaban lebih dari satu)` : "TIDAK ADA (kosongkan [])"}`,
+          `- benar_salah: ${c.bs > 0 ? `TEPAT ${c.bs} pernyataan Benar/Salah` : "TIDAK ADA (kosongkan [])"}`,
+          `- isian: ${c.isian > 0 ? `TEPAT ${c.isian} soal isian singkat` : "TIDAK ADA (kosongkan [])"}`,
+          `- menjodohkan: ${c.match > 0 ? `TEPAT ${c.match} pasangan` : "TIDAK ADA (kosongkan [])"}`,
+          `- uraian: ${c.esai > 0 ? `TEPAT ${c.esai} soal esai HOTS + esai_kunci lengkap` : 'TIDAK ADA (kosongkan "" dan esai_kunci: "")'}`
         ];
 
         return [
@@ -2159,7 +2251,6 @@
         $("topicMapel").addEventListener("change", () => populateTopicDropdown(getSelectedTopicValue()));
         $("topicKelas").addEventListener("change", () => { $("promptPreviewBox").value = buildPromptText(); });
         $("quickCurriculum").addEventListener("change", () => { $("promptPreviewBox").value = buildPromptText(); });
-        $("quickPgCount").addEventListener("input", () => { $("promptPreviewBox").value = buildPromptText(); });
         $("topicMateriSelect").addEventListener("change", () => {
           const isCustom = $("topicMateriSelect").value === "__CUSTOM__";
           $("topicMateriCustom").classList.toggle("hidden", !isCustom);
@@ -2167,10 +2258,15 @@
           $("promptPreviewBox").value = buildPromptText();
         });
         $("topicMateriCustom").addEventListener("input", () => { $("promptPreviewBox").value = buildPromptText(); });
-        ["chkTypePg", "chkTypePgKompleks", "chkTypeBs", "chkTypeIsian", "chkTypeMatch", "chkTypeEsai"].forEach((id) => {
-          $(id).addEventListener("change", () => { $("promptPreviewBox").value = buildPromptText(); });
+        QUESTION_COUNT_CONTROLS.forEach(([, selId, customId]) => {
+          $(selId).addEventListener("change", () => {
+            const isCustom = $(selId).value === "__CUSTOM__";
+            $(customId).classList.toggle("hidden", !isCustom);
+            if (isCustom) $(customId).focus();
+            $("promptPreviewBox").value = buildPromptText();
+          });
+          $(customId).addEventListener("input", () => { $("promptPreviewBox").value = buildPromptText(); });
         });
-        document.querySelectorAll("[data-pg-preset]").forEach((btn) => btn.addEventListener("click", () => { $("quickPgCount").value = btn.getAttribute("data-pg-preset"); $("promptPreviewBox").value = buildPromptText(); }));
         document.querySelectorAll("[data-sample]").forEach((btn) => btn.addEventListener("click", () => {
           const [m, k, t] = btn.getAttribute("data-sample").split("|");
           $("topicMapel").value = m;
